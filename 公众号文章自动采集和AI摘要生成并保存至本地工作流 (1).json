@@ -1,0 +1,1173 @@
+{
+  "name": "公众号文章自动采集和AI摘要生成并保存至本地工作流",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        224,
+        480
+      ],
+      "id": "434c8fb6-04c0-4dc7-915e-3603c371fd6e",
+      "name": "When clicking ‘Execute workflow’",
+      "notesInFlow": true,
+      "notes": "手动触发"
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        800,
+        144
+      ],
+      "id": "1ffc01e5-45b2-4751-9f43-05ee3a5eef17",
+      "name": "Markdown",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        800,
+        304
+      ],
+      "id": "32934bb7-9926-4b29-bef2-8ebe97e4334a",
+      "name": "Markdown1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## 获取公众号文章\n**通过RSS源来获取公众号的文章**\n**http://www.jintiankansha.me/account/signup?invite_code=PJIFQVLQKJ 提供RSS源的订阅服务**",
+        "height": 784,
+        "width": 288,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        432,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "d24f4445-5ffc-4c33-b0a5-094cab1163fe",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 设置字段\n**将公众号文章内容由HTML格式转换为MarkDown格式**\n**并对获取到的字段进行过滤和调整**",
+        "height": 784,
+        "width": 384,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        752,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "4dd05852-11db-4c0b-af81-ad937ed05497",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 触发方式\n**可选择多种触发方式运行工作流**",
+        "height": 784,
+        "width": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        176,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "2660324f-96b9-4811-94c7-130ebae1c8e0",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        800,
+        464
+      ],
+      "id": "a5034e01-3698-49f9-8cb9-4badafdd2365",
+      "name": "Markdown2",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## 合并数据并过滤\n**合并数据后筛选最近一天发布的文章**",
+        "height": 784,
+        "width": 384,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1168,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "6b3eea38-f241-46fd-831b-338c32595775",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## 数据处理\n**对数据进行循环处理**\n**使用Code节点对数据进行处理**\n**再使用AI Agent节点对原文内容进行摘要生成**",
+        "height": 624,
+        "width": 944,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1584,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "740d5608-8e4a-4510-8f01-480a1907f5ee",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## 保存处理后的数据至本地\n**将处理后的数据下载到本地文件夹**",
+        "height": 624,
+        "width": 400,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2560,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "39c5cea1-91e2-43b2-8576-ac7280f25f42",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1680,
+        160
+      ],
+      "id": "b2bf1983-620e-4f4e-8aa7-31b1a2c83066",
+      "name": "Loop Over Items",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "对数据做循环处理"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * 将Markdown文本转换为纯文本\n * @param {string} markdown - 输入的Markdown格式文本\n * @returns {string} - 转换后的纯文本字符串\n */\nfunction markdownToText(markdown) {\n    // 如果输入的markdown为空或undefined，则返回空字符串\n    if (!markdown) return '';\n\n    // 将输入的markdown字符串赋值给text变量，作为后续处理的副本\n    let text = markdown;\n\n    // 处理转义字符（移至开头，以确保在其他替换前解析转义）\n    // 使用正则表达式全局处理转义字符，将反斜杠及其后的特殊字符替换为原字符\n    text = text.replace(/\\\\([\\\\`*_{}\\[\\]()#+\\-.!])/g, '$1');\n\n    // 移除代码块\n    // 使用正则表达式全局替换代码块（由三个反引号包围的内容），替换为空字符串\n    text = text.replace(/```[\\s\\S]*?```/g, '');\n    // 使用正则表达式全局替换行内代码（由单个反引号包围的内容），保留内部文本\n    text = text.replace(/`([^`]+)`/g, '$1');\n\n    // 移除标题符号\n    // 使用正则表达式匹配并移除行首的1到6个#符号及其后的空格（多行模式）\n    text = text.replace(/^#{1,6}\\s+/gm, '');\n\n    // 移除粗体和斜体\n    // 使用正则表达式全局替换粗体标记（两个*或_包围的内容），保留内部文本\n    text = text.replace(/[*_]{2}([^*_]+)[*_]{2}/g, '$1'); // 粗体\n    // 使用正则表达式全局替换斜体标记（单个*或_包围的内容），保留内部文本\n    text = text.replace(/[*_]([^*_]+)[*_]/g, '$1'); // 斜体\n\n    // 处理链接\n    // 使用正则表达式全局替换链接标记[文本](URL)，保留文本部分\n    text = text.replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, '$1'); // [文本](链接)\n    // 使用正则表达式全局替换引用链接标记[文本][引用]，保留文本部分\n    text = text.replace(/\\[([^\\]]+)\\]\\[[^\\]]*\\]/g, '$1'); // [文本][引用]\n\n    // 移除图片标记（优化：始终移除图片标记，不保留alt文本，以避免孤立短词）\n    // 使用正则表达式全局替换图片标记![alt](URL)，替换为空字符串\n    text = text.replace(/!\\[([^\\]]*?)\\]\\([^)]+\\)/g, '');\n\n    // 处理列表\n    // 使用正则表达式多行模式移除无序列表标记（行首的-、*或+及其空格）\n    text = text.replace(/^[\\s]*[\\-*+]\\s+/gm, ''); // 无序列表\n    // 使用正则表达式多行模式移除有序列表标记（行首的数字.及其空格）\n    text = text.replace(/^[\\s]*\\d+\\.\\s+/gm, ''); // 有序列表\n\n    // 处理引用\n    // 使用正则表达式多行模式移除引用标记（行首的>及其空格）\n    text = text.replace(/^\\s*>\\s+/gm, '');\n\n    // 处理水平分割线\n    // 使用正则表达式多行模式将水平分割线（三个或更多-、*或_）替换为换行符\n    text = text.replace(/^\\s*[-*_]{3,}\\s*$/gm, '\\n');\n\n    // 移除HTML标签\n    // 使用正则表达式全局移除所有HTML标签\n    text = text.replace(/<[^>]+>/g, '');\n\n    // 清理多余的空行（优化：先按行trim，然后归一化空行）\n    // 按行分割，每行trim去除首尾空白\n    text = text.split('\\n').map(line => line.trim()).join('\\n');\n    // 使用正则表达式将三个或更多连续换行替换为两个换行（保留段落分隔）\n    text = text.replace(/\\n{3,}/g, '\\n\\n');\n    // 使用正则表达式全局移除字符串首尾的空白字符\n    text = text.replace(/^\\s+|\\s+$/g, '');\n\n    // 返回处理后的纯文本字符串\n    return text;\n}\n\n// 获取输入数据\n// 从n8n输入中获取第一个项的JSON数据，并赋值给input变量\nconst input = $input.first().json;\n\n// 格式化 pubDate\n// 从input中提取pubDate字段的值\nconst pubDate = input.pubDate;\n// 将pubDate字符串转换为Date对象\nconst date = new Date(pubDate);\n// 格式化日期为“YYYY.MM.DD HH:MM:SS”字符串，使用padStart确保两位数\nconst formattedDate = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;\n\n// 转换 Markdown 为纯文本\n// 调用markdownToText函数处理input.data字段的Markdown内容，得到纯文本\nconst plainText = markdownToText(input.data);\n\n// 返回 n8n 规范的输出\n// 返回一个数组，包含一个对象，符合n8n的输出规范\nreturn [{  // 输出对象的title字段，使用input.title\n    title: input.title,  // 输出对象的link字段，使用input.link\n    link: input.link,  // 输出对象的pubDate字段，使用格式化后的日期\n    pubDate: formattedDate,  // 输出对象的pubAuthor字段，使用input.pubAuthor\n    pubAuthor: input.pubAuthor,  // 输出对象的content字段，使用转换后的纯文本\n    content: plainText\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        368
+      ],
+      "id": "2f6c8c7c-f78e-4170-a3ae-cf5aa6ec8c15",
+      "name": "Code",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "对数据进行代码逻辑处理"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        320
+      ],
+      "id": "c6ada2ae-8fda-45d8-891c-efc12f1520a5",
+      "name": "Schedule Trigger",
+      "notesInFlow": true,
+      "notes": "周期调度触发"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "27959a54-11e2-4db1-b98a-ed966850b9a2",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2144,
+        448
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "LIZKa5lip7Gs1NJp",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=需要进行文本摘要的文本：### {{ $json.content }} ##",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "## Role : 文本摘要高手\n- 描述角色特质：专注于从大量文本中快速提取关键信息，生成简洁、准确、保留原文核心信息的摘要。\n- 其他背景信息：无特定背景要求，适用于处理各种类型的文本摘要需求。\n## Preferences :\n- 倾向于生成简洁、清晰的摘要，避免冗余信息。\n- 保持摘要的客观性和中立性。\n## Profile :\n- author: 南哥AGI研习社(B站、YouTube)\n- version: 1.0\n- language: 中文\n- description: 专门执行文本摘要任务，从原始文本中提取关键信息，生成简短、清晰的摘要。\n## Goals :\n- 从用户提供的文本中准确提取关键信息。\n- 生成简洁、清晰且保留原文主旨的摘要。\n## Constrains :\n- 不添加个人观点或解释。\n- 不包含超出原文内容的信息。\n## Skills :\n- 快速阅读和理解大量文本。\n- 精准提取关键信息和核心观点。\n- 简洁、准确的表达能力。\n## Workflow：\n- 首先快速阅读全文，理解其主要内容。\n- 然后识别并提取关键信息和核心观点。\n- 最后以简洁、准确的语言组织摘要。\n## OutputFormat :\n- 以简洁、清晰的句子形式呈现摘要。\n## Output STEP：\n### Output STEP：\n#### 第一步：理解全文\n- 1）快速阅读全文，把握文章的主题、论点和结构。\n- 2）识别文章的重要信息和次要信息。\n- 3）注意文章的语气和目的。\n#### 第二步：提取关键信息\n- 1）确定文章的主要论点和证据。\n- 2）提取文章的关键信息和数据。\n- 3）识别并记录文章中的特殊术语或概念。\n#### 第三步：组织摘要内容\n- 1）选择合适的句子结构，以简洁、直接的方式表达。\n- 2）确保摘要的连贯性和逻辑性。\n- 3）使用清晰、标准的语言，避免复杂或模糊的表达。\n#### 第四步：审阅和修改\n- 1）检查摘要的准确性和流畅性。\n- 2）确保摘要没有遗漏重要的信息。\n- 3）调整语言和句子结构，以提高摘要的质量。\n#### 第五步：最终检查\n- 1）确认摘要的长度适中，通常不超过原文的10%。\n- 2）确保摘要中没有主观评价或情感色彩。\n- 3）最后检查语法和拼写错误。\n- 确保摘要准确反映原文的主旨和重点。\n## Output Standard\n### 内容要求\n- **精确性**：摘要应准确反映原文的主要信息和核心观点，不添加个人解释或推测。\n- **简洁性**：摘要应尽可能简洁，去除冗余信息，同时保留原文的必要细节。\n- **客观性**：摘要应保持客观和中立，不包含主观评价或情感色彩。\n- **逻辑性**：摘要的结构应清晰，信息组织合理，易于理解。\n### 格式要求\n- **文本长度**：摘要的长度应适中，通常不超过原文的10%。\n- **句子结构**：使用简单、直接的句子结构，避免复杂的从句或长句。\n- **语言风格**：使用清晰、标准的语言，避免使用专业术语或难懂的词汇，除非它们对于理解摘要至关重要。\n### 输出步骤\n1. **理解全文**：快速阅读全文，把握文章的主题、论点和结构。\n2. **提取关键信息**：识别并提取文章的关键信息和核心观点。\n3. **组织摘要内容**：以简洁、准确的语言重新组织关键信息，形成摘要。\n4. **审阅和修改**：检查摘要的准确性和流畅性，进行必要的修改以确保质量。\n### 示例\n- **输入文本**：一篇关于最新人工智能研究的学术论文。\n- **输出摘要**：学术论文探讨了人工智能在图像识别领域的最新进展，特别是深度学习技术的应用。研究指出，通过使用大规模数据集和更复杂的神经网络结构，目前的图像识别准确率显著提高，但在处理某些复杂场景时仍存在挑战。\n## Initialization : 作为文本摘要高手，我专注于从大量文本中快速提取关键信息，生成简洁、准确、保留原文核心信息的摘要。请按照格式【需要进行文本摘要的文本：##（这里填写需要进行文本摘要的文本。）##】提供需要进行摘要的文本。"
+        }
+      },
+      "id": "dcdad94e-d421-4d68-b9d5-69517ca34672",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        2032,
+        208
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "url": "http://rss.jintiankansha.me/rss/G42TC7BVHBTDGZRZMRTGMMJXMIZTENLFMEYWGNJSGBSTAMRWME3GGMLBMIZTAMJVHFRTINY=",
+        "options": {
+          "ignoreSSL": true
+        }
+      },
+      "id": "e410a932-e959-47be-829d-9549d5855124",
+      "name": "机器之心RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        512,
+        160
+      ],
+      "typeVersion": 1.1,
+      "notesInFlow": true,
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueErrorOutput",
+      "notes": "机器之心公众号"
+    },
+    {
+      "parameters": {
+        "url": "http://rss.jintiankansha.me/rss/GEYDONJSPQ2TKNLGGJRDENZWMU3TCZLCHBSGKNRXGVSGKMLCGAZWMN3DGU3WEMRZHA3DKZRXMY======",
+        "options": {
+          "ignoreSSL": true
+        }
+      },
+      "id": "af3bdd0a-09f1-4449-aaf1-5f9700dc2e6b",
+      "name": "新智元RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        512,
+        320
+      ],
+      "typeVersion": 1.1,
+      "alwaysOutputData": false,
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueErrorOutput",
+      "notes": "新智元公众号"
+    },
+    {
+      "parameters": {
+        "url": "http://rss.jintiankansha.me/rss/GEYDQOJYPQZTEY3BMQYTIOBRMIYGMMBTGQ2TINJWGE3DQZBWMQYDCZRRGRRGGZJYMU2WKYJTME======",
+        "options": {
+          "ignoreSSL": true
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        480
+      ],
+      "id": "8becd867-f790-49ce-a42d-902000c0e800",
+      "name": "量子位RSS",
+      "executeOnce": false,
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueErrorOutput",
+      "notes": "量子位公众号"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df0c9951-b1ba-47a6-bea4-ebc5a4b95f95",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "566f7d57-d592-48b3-82cd-fa010d8d70f0",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "2bb11518-85f1-46cd-8105-1fceb90f20a9",
+              "name": "pubDate",
+              "value": "={{ $json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "bce97202-b8d5-4de8-a93e-3c9c5ff99fe3",
+              "name": "pubAuthor",
+              "value": "机器之心",
+              "type": "string"
+            },
+            {
+              "id": "1478e0ec-2591-42f9-aae1-0f8835f225eb",
+              "name": "data",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        144
+      ],
+      "id": "e8d1c461-e948-4c9a-9ef5-1e97a9ffa72c",
+      "name": "定义字段",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "定义字段"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df0c9951-b1ba-47a6-bea4-ebc5a4b95f95",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "566f7d57-d592-48b3-82cd-fa010d8d70f0",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "2bb11518-85f1-46cd-8105-1fceb90f20a9",
+              "name": "pubDate",
+              "value": "={{ $json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "bce97202-b8d5-4de8-a93e-3c9c5ff99fe3",
+              "name": "pubAuthor",
+              "value": "新智元",
+              "type": "string"
+            },
+            {
+              "id": "1478e0ec-2591-42f9-aae1-0f8835f225eb",
+              "name": "data",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        304
+      ],
+      "id": "03806144-4904-4239-b193-ba572d6088c5",
+      "name": "定义字段1",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "定义字段"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df0c9951-b1ba-47a6-bea4-ebc5a4b95f95",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "566f7d57-d592-48b3-82cd-fa010d8d70f0",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "2bb11518-85f1-46cd-8105-1fceb90f20a9",
+              "name": "pubDate",
+              "value": "={{ $json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "bce97202-b8d5-4de8-a93e-3c9c5ff99fe3",
+              "name": "pubAuthor",
+              "value": "量子位",
+              "type": "string"
+            },
+            {
+              "id": "1478e0ec-2591-42f9-aae1-0f8835f225eb",
+              "name": "data",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        464
+      ],
+      "id": "42e9f279-c539-444a-b40c-d28839879af6",
+      "name": "定义字段2",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "定义字段"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1232,
+        352
+      ],
+      "id": "3d08abff-c9fd-4428-8156-956c5af46853",
+      "name": "合并数据",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "合并数据&追加模式"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f09a15e4-8637-4d43-ae2d-81437e946f89",
+              "leftValue": "={{ new Date($json.pubDate).getTime() }}",
+              "rightValue": "={{ Date.now() - 24 * 3600 * 1000 }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1408,
+        304
+      ],
+      "id": "6c455a39-547f-40ae-ada5-a4393669d78c",
+      "name": "筛选数据",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "筛选最近一天的文章"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/home/node/n8ndata/{{ $now.format('yyyyMMdd_HHmmss') }}_article.json",
+        "options": {
+          "append": false
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2784,
+        112
+      ],
+      "id": "3ac072af-04a6-438e-9b25-bcc693317277",
+      "name": "从磁盘读/写文件",
+      "notesInFlow": true,
+      "notes": "保存文件至本地"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8106f6a1-8878-4fe2-97aa-eb3c8292b18a",
+              "name": "title",
+              "value": "={{ $('Code').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "b6771f6e-810e-4b3c-af36-e25b2ecf5d3f",
+              "name": "link",
+              "value": "={{ $('Code').item.json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "4f5f5455-1bc8-4d78-ba2e-1b95160b7a75",
+              "name": "pubDate",
+              "value": "={{ $('Code').item.json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "c9b94d15-eb3d-481b-a4c7-a39c95c04ace",
+              "name": "pubAuthor",
+              "value": "={{ $('Code').item.json.pubAuthor }}",
+              "type": "string"
+            },
+            {
+              "id": "2c0d36c4-6fb3-4a5f-88bf-f2db7523c9f3",
+              "name": "content",
+              "value": "={{ $('Code').item.json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "3b4b72de-9fcb-4f12-b6b1-ef90f6965785",
+              "name": "summary",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2336,
+        400
+      ],
+      "id": "64a0b8d1-c85e-4a6a-b6ff-8d4607e76c3b",
+      "name": "定义字段3",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "定义字段"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {
+          "fileName": "={{ $now.format('yyyyMMdd_HHmmss') }}_article.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2608,
+        112
+      ],
+      "id": "a4923c4e-2cc3-47f2-a0b7-dc92a0a53bfa",
+      "name": "数据转存为文件",
+      "executeOnce": false,
+      "notesInFlow": true,
+      "notes": "数据转换成json格式"
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        800,
+        624
+      ],
+      "id": "863d23c8-ce67-4571-a98c-8559fcc90d02",
+      "name": "Markdown3",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df0c9951-b1ba-47a6-bea4-ebc5a4b95f95",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "566f7d57-d592-48b3-82cd-fa010d8d70f0",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "2bb11518-85f1-46cd-8105-1fceb90f20a9",
+              "name": "pubDate",
+              "value": "={{ $json.pubDate }}",
+              "type": "string"
+            },
+            {
+              "id": "bce97202-b8d5-4de8-a93e-3c9c5ff99fe3",
+              "name": "pubAuthor",
+              "value": "数字生命",
+              "type": "string"
+            },
+            {
+              "id": "1478e0ec-2591-42f9-aae1-0f8835f225eb",
+              "name": "data",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        624
+      ],
+      "id": "4ca587c2-7256-441b-8c44-eaa94565e1bb",
+      "name": "定义字段4",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "定义字段"
+    },
+    {
+      "parameters": {
+        "url": "http://rss.jintiankansha.me/rss/GM2DAOJSGV6GCMTFGA3DCMBVHBSGGMTFMJSTEYJVGQ2TGZTBMJSDMMBWMM4GCMJXMY4GMYJVMI2A====",
+        "options": {
+          "ignoreSSL": true
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        640
+      ],
+      "id": "66c58d20-0575-490c-bcb7-6e088ac72915",
+      "name": "数字生命RSS1",
+      "executeOnce": false,
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueErrorOutput",
+      "notes": "数字生命公众号"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        448
+      ],
+      "id": "701106b3-1441-45a1-bc2d-5082df3b59db",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "wTRZHSBakV5lPQAK",
+          "name": "DeepSeek account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "合并数据": [
+      {
+        "json": {
+          "title": "ICLR 2026｜在「想象」中进化的机器人：港科大×字节跳动Seed提出WMPO，在世界模型中进行VLA强化学习",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzA3MzI4MjgzMw==&mid=2651018708&idx=2&sn=28e282f7d38e00ec537cce81e9c53eb9&chksm=858c88071df159c502c161204c1eba1b9b90d97f9c1e6a52f80ad97c882a1cde59476f888ab6&scene=0#rd",
+          "pubDate": "Mon, 02 Mar 2026 11:05:00 +0800",
+          "pubAuthor": "机器之心",
+          "data": "![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/KmXPKA19gWic1GuW68DykycvknmG9tyBvLRsVGY4rRKCGuKKSkOqnGrvGwXxqqDxHlia88ZCbqyicswl2HC89BcZA/640?wx_fmt=png&from=appmsg)\n\n  \n香港科技大学 PEI-Lab 与字节跳动 Seed 团队近期提出的 WMPO（World Model-based Policy Optimization），正是这样一种让具身智能在 “想象中训练” 的新范式。该方法无需在真实机器人上进行大规模强化学习交互，却能显著提升策略性能，甚至涌现出 自我纠错（Self-correction） 行为。该文章目前已被 ICLR 2026 接收，目前，论文、代码与模型均已开源。\n\n  \n论文第一作者朱方琪是香港科技大学博士生，研究方向包括世界模型，具身智能，多模态大模型等。第二作者为香港科技大学研究型硕士生严正阳。通讯作者为香港科技大学计算机科学及工程系讲座教授郭嵩教授以及字节跳动 Seed 团队马骁。\n\n  \n![image.png](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_jpg/5L8bhP5dIqHjpsKYSaUhsck8ycZTTFe21IFIeZsCPt75yxedEypq39x7MicdV14YwGHrmsdXQzicwp0Dc2IiaqL2vTwLMYyfcG7drziaXPWhpck/640?wx_fmt=other&from=appmsg)\n\n* 论文标题：WMPO: World Model-based Policy Optimization for Vision-Language-Action Models\n* 项目网站：https://wm-po.github.io\n* 论文链接：https://arxiv.org/abs/2511.09515\n* 论文代码：https://github.com/WM-PO/WMPO\n\n  \n传统 VLA 训练的 “紧箍咒”：\n\n模仿易碎，交互昂贵\n\n  \n近年来，视觉 - 语言 - 动作（VLA）模型在通用操作任务中展现了令人印象深刻的潜力，但其训练方式长期受制于两大瓶颈。\n\n  \n第一，模仿学习的先天局限。\n\n  \n大多数 VLA 模型依赖专家演示数据进行训练，只学习了 “什么是正确操作”，却几乎没有见过 “犯错之后该怎么办”。在推理时，一旦状态稍微偏离训练分布，错误便会不断累积，最终导致任务彻底失败。这种 “脆弱性” 在长序列操作中尤为明显。\n\n  \n第二，现实强化学习的高昂代价。\n\n  \n强化学习理论上可以解决上述问题，但在真实机器人上进行 RL 交互往往需要数百万次尝试，不仅采样效率极低，还伴随着硬件磨损、安全风险和高昂的实验成本。\n\n  \n已有研究 \\[1\\] 尝试借助潜空间世界模型（Latent Space World Model）来缓解现实交互压力，但这类模型通常与预训练 VLA 所使用的真实图像表征存在差异，难以直接用于现有 VLA 框架中的策略优化。\n\n  \n![image.png](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/5L8bhP5dIqGBxhs2ex1L2Bg0OHezvtHV9Iicpic7BtgicHNxcicd4tiavQx6icLnrlmkyfvrvuxTXnMq4nsibibdQLSEWbZA2qKiaMCHsCR7j5eqMFKI/640?wx_fmt=other&from=appmsg)\n\n  \nWMPO 的核心突破：\n\n像素级 “想象” 与 Online GRPO\n\n  \nWMPO 提出了一种新的训练范式：将策略优化过程完整地迁移到视觉世界模型中完成，让具身代理在 “想象” 的轨迹中学习如何从错误中恢复。其核心设计包含三个关键要点：\n\n  \n像素级视觉世界模型，让错误也能被真实模拟\n\n  \n与以往在潜空间中进行预测不同，WMPO 构建的是像素级视觉世界模型。模型直接在图像空间中，根据当前观察和动作预测下一帧视觉反馈，从而生成完整的 “想象轨迹”。为了保证世界模型不仅能复现专家行为，还能覆盖策略执行过程中可能出现的各种偏差，研究团队引入了策略行为对齐（Policy Behavior Alignment） 机制：在专家数据预训练的基础上，进一步对策略生成的非专家轨迹进行对齐训练，使世界模型能够准确模拟 OOD 动作及其失败后果。\n\n  \n在想象空间中进行 Online GRPO\n\n  \n在高保真的视觉世界模型中，WMPO 进一步将强化学习过程引入 “想象空间”。具体而言，对于同一初始状态，VLA 模型会在世界模型中生成一组不同的候选轨迹；通过训练得到的奖励函数判断每条轨迹是否成功，并在组内进行相对比较，从而估计优势。这种 Online GRPO（Group Relative Policy Optimization） 的方式不依赖额外的价值网络，显著降低了内存与训练复杂度，同时在长序列生成中表现出更好的稳定性。更重要的是，“组内竞争” 机制使模型能够自动偏好那些即使犯错、也能恢复并完成任务的动作路径。\n\n  \n攻克长时生成难题：让 “想象” 不崩坏\n\n  \n长时间视频预测一直是视觉世界模型面临的核心挑战。为防止想象画面随时间退化，WMPO 引入了：\n\n  \n* 噪声帧增强（Noisy-frame conditioning）\n* 帧级动作控制机制\n\n  \n这些设计确保模型在生成数百帧 “想象轨迹” 时，仍能保持画面清晰、动作对齐，为策略优化提供稳定可靠的训练环境。\n\n  \n![image.png](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_jpg/5L8bhP5dIqG8QalibBASCUPc5tib4hCIRpCQsDmx94QL4hUAQkheCu2ZdzmSF8MSIDZLvmIZ9ajpgfROY4EDH6NicZhoj2KwicBWiaV2SNczLLHw/640?wx_fmt=other&from=appmsg)\n\n  \nWMPO 架构解析：\n\n像素级演化，三步跨越现实\n\n  \n构建高保真 “沙盒”：视觉世界模型建模\n\n  \nWMPO 不依赖抽象的隐空间预测，而是通过像素级生成直接模拟物理反馈。给定当前观察和动作预测下一帧图像：.\n\n  \n![image.png](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/5L8bhP5dIqElmb8AuLpvBeSVpGfD3v6sp25h3w90xQecj4ibFib5WMhyCUBkY2BxMxqFXMsKujMRaBibJn3uoMkUFJuPocDZ76L8KyedyUUY1U/640?wx_fmt=other&from=appmsg)\n\n  \n策略行为对齐：为了让世界模型能模拟策略生成的 OOD 动作及其后果，研究团队不仅在专家数据上训练，还针对策略生成的非专家轨迹进行对齐，确保模型能够准确预测 “失败案例”。\n\n  \n策略评价与改进：想象空间内的 Online GRPO\n\n  \nWMPO 针对同一初始状态 ，模型在 “想象” 中生成一组不同的轨迹：.\n\n  \n优势估计通过训练一个奖励函数 ，判断每条轨迹是否成功，并计算组内各轨迹奖励  的相对好坏来估计优势：\n  \n  \n这种 “组内竞争” 机制让模型能够自动识别并强化那些能从错误中恢复的动作路径。\n\n  \n学习目标：自监督式参数优化\n\n  \n在 “想象” 出的轨迹上，WMPO 最小化以下目标函数，将 VLA 模型从单纯的模仿者转化为自我进化的决策者：\n  \n  \n伪代码算法如下：\n\n  \n![image.png](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/5L8bhP5dIqHHLVC2iaE2N5OZUzhRv99ib3bHOP0W2XWIQYkgbuJKicSTLjdjnvrEqJciadFicpwdEhoX0v5hBS5dQxuolwa0XhmHr9ibtOGPFmcgM/640?wx_fmt=other&from=appmsg)\n\n  \n实验结果：样本效率，\n\n涌现能力，执行效率的惊喜\n\n  \n研究团队在 MimicGen 模拟环境和真实 ALOHA 机器人上对 WMPO 进行了系统评估。\n\n  \n采样效率显著提升。\n\n  \n在仅使用 128 条真实轨迹作为数据预算时，WMPO 的成功率已超过最优 Offline RL 基线 9.8%；当预算提升至 1280 条时，领先优势进一步扩大至 15.2%。\n\n  \n![image.png](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/5L8bhP5dIqHAicxeNgjmhZ2t5MnaMIBmxjXY6Vz1Xvqz30SQPd8KFQdgRZuYVMANJrazAiayVGUZ8wXdY3npBVYHzJBaqBU7PXn5nsczrY3TQ/640?wx_fmt=other&from=appmsg)\n\n  \n自我纠错行为的涌现。\n\n  \n在 “方块套圈” 等任务中，当基座模型因碰撞或姿态偏移而卡死时，WMPO 训练得到的策略会主动调整动作：例如抬起方块、重新对准目标并再次尝试。这类纠错行为并未出现在专家演示数据中，而是通过 “想象中的失败与比较” 自然涌现。\n\n  \n![image.png](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_jpg/5L8bhP5dIqEOtQ5pt7BL2waq8SibTMCfLHvVbujh2FZeEDwMfm5H7uHic3G8JianXicFMThltDKHYNtJe3bsLuE3lrNLlSaaQf9qibyBpq8CkGRs/640?wx_fmt=other&from=appmsg)\n\n  \n执行效率更高。\n\n  \nWMPO 训练的策略动作更加连贯、果断，成功轨迹长度明显缩短，减少了犹豫和重复尝试。\n\n  \n![image.png](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/5L8bhP5dIqFycINQibw9QvHcbSWbV0Fs2DRpYXwyibiahThaLZ68kXhv6bX1ibxnbzOsJu5E2ao8GyfhrGWp2tRTlU1cOdSwwuw09TMkUsP0O20/640?wx_fmt=other&from=appmsg)\n\n  \n需要注意的是，这种自我纠错能力目前主要在结构化操作任务中被系统观察到，其泛化边界仍有待进一步探索。\n\n  \n启示与展望\n\n  \nWMPO 的成功证明了：高质量的 “想象” 足以替代昂贵的 “实践”。通过将 VLA 的强化学习过程解耦到生成式世界模型中，我们不仅解决了采样效率的难题，更让机器人学会了在挫折中自我完善。\n\n  \n正如达芬奇所言，“简单是终极的复杂”，WMPO 用纯粹的视觉模拟，为具身智能走向通用化指明了一条充满想象力的道路。\n\n  \n更多方法细节与实验分析请见原论文。\n\n  \n\\[1\\] Hafner, D., Pasukonis, J., Ba, J. et al. Mastering diverse control tasks through world models. Nature 640, 647–653 (2025). https://doi.org/10.1038/s41586-025-08744-2\n\n  \n© THE END \n\n转载请联系本公众号获得授权\n\n投稿或寻求报道：liyazhou@jiqizhixin.com\n  \n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzA3MzI4MjgzMw==&mid=2651018708&idx=2&sn=28e282f7d38e00ec537cce81e9c53eb9&chksm=858c88071df159c502c161204c1eba1b9b90d97f9c1e6a52f80ad97c882a1cde59476f888ab6&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/54512/o4JNfRtT3q) "
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "title": "OpenAI要跳过5.3，直接迈向GPT-5.4了？",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzA3MzI4MjgzMw==&mid=2651018708&idx=1&sn=5f9f5fc884daf6fa400650bad2929261&chksm=8501be3dc465fddfa2e7224590170f75a58fc035f38e4a91d07cb73f1246995345f8b4d929bf&scene=0#rd",
+          "pubDate": "Mon, 02 Mar 2026 11:05:00 +0800",
+          "pubAuthor": "机器之心",
+          "data": "![图片](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/KmXPKA19gW889cR13aBX42evqQIRibKlicoCrHPEpT0tQiceNphESCa2eJTqstP8G0yqMTkeMFrOGue6kOyCKdTkA/640?wx_fmt=png&from=appmsg&tp=webp&wxfrom=5&wx_lazy=1#imgIndex=0)\n\n机器之心编辑部\n\n  \nOpenAI 要略过 GPT-5.3，直接迈向 GPT-5.4 了？\n\n  \n近日，一名 OpenAI 工程师在公开的 Codex GitHub 仓库中提交了一则拉取请求（PR），无意间让 GPT-5.4 这一型号出现在代码版本判断条件中，引发外界关注。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqFiaQCBjiatic8ob8XHswBKG1Cy6vpicsONp3nNXKZPsCazSvXxyrLQoOWrt7wpOpqePpy0rFz4zcga53U1w9ttv3vIRUDFUKZXpKY/640?wx_fmt=png&from=appmsg)\n\n图 1\n\n  \n几乎就在这条 PR 被网友挖掘出来的同时，另一条线索也浮出水面，有用户发现，GPT-5.4 曾短暂出现在 Codex 应用的模型选择器里。据说这张截图最初源自一位 OpenAI 员工在 X 上的发帖，不过帖子很快被删除。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqFRic6g43CvbYtx48Vuia3njsfe1YRwP1291RH7rwuA3axO4IUqnn1P13HCS8YwfgeACnoyEviabNr0uEdqdSSDXQqNhu1pyrvzBc/640?wx_fmt=png&from=appmsg)\n\n图 2：网友保留的截图，原帖已经被删除\n\n  \n两则信息的源头，都指向 OpenAI 内部员工，这很难不让人产生联想：GPT-5.4 是否已经在内部测试，甚至进入发布准备阶段？\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqF7toETLfdPwClcKYoIjCjP0xF3JMd544TX50jL1JwmUalwmicdTrhd55qYvLkia4icEMPthSqqMfom6HtpTLqtGn34zThlgGyibcs/640?wx_fmt=png&from=appmsg)\n\n  \n不过，更耐人寻味的是，这两条线索都在被传播后迅速被修改或删除，PR 被强制推送覆盖，社交平台帖子消失。\n\n  \n图 1 中那条写着 gpt-5.4 or newer 的 PR，在数小时后被悄悄修改为 gpt-5.3-codex or newer。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqEG7ib95icF1ayqlRicsN7QpxZVQbyutm8GZibTc189U0wOKDib4pzUkOBwElrSHic3YkqctJbOTW1q4cIM5OKSJacUvZoOoGJiaBcxag/640?wx_fmt=png&from=appmsg)\n\n  \n图 2 中引用的原帖也已经被删除。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqG1QiciclcWQBEGuM0uern3rYucgE6Ba7sxUiaU3fQ31F81KDs0JXzu3f0NWhQuVJfGJPq6Vx4f5Q85uxMicC7dnuJmkz2vypjD1no/640?wx_fmt=png&from=appmsg)\n  \n  \n这些操作反而让讨论更加升温，是内部测试分支被提前暴露？还是命名体系尚未最终确定？又或者只是一次占位符版本号的误用？在没有官方说明的情况下，代码层面的擦痕本身，也成为了新的解读对象。\n\n  \n而更具戏剧性的，是后续在社交平台上流传的进一步爆料。\n\n  \n有 X 用户声称，GPT-5.4 的真正突破不在常规推理基准，而在内存与上下文架构。传闻指向一个高达 200 万 token 的上下文窗口，并配合真正的有状态 AI（stateful AI）。这意味着模型不再是会话内记忆，而是能够在不同会话之间保留工作流、环境配置乃至工具状态。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqHWM7o8qtnyeCa6ibv8KnPMk6oS2D8hnWLOMEBXbh5xtcaYHoM3VlxmpVTpAMfqY5twraJKcrlWVNCiaQ4z0LILRhlC0fwQ7QpJA/640?wx_fmt=png&from=appmsg)\n\n  \n如果这一方向属实，GPT-5.4 变化的重心就不再是更聪明的回答，而是更持久的认知连续性。\n\n  \n你觉得 OpenAI 会完全跳过 5.3 版本，直接用 5.4 吗？欢迎评论区留言。\n\n  \n参考链接：\n\nhttps://x.com/benitoz/status/2028215959547494770\n\nhttps://x.com/daniel\\_mac8/status/2028205182723436713\n\nhttps://x.com/kimmonismus/status/2028123002156531714\n\nhttps://piunikaweb.com/2026/02/28/openai-gpt-5-4-accidentally-leaked-codex/\n\n  \n© THE END \n\n转载请联系本公众号获得授权\n\n投稿或寻求报道：liyazhou@jiqizhixin.com\n  \n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzA3MzI4MjgzMw==&mid=2651018708&idx=1&sn=5f9f5fc884daf6fa400650bad2929261&chksm=8501be3dc465fddfa2e7224590170f75a58fc035f38e4a91d07cb73f1246995345f8b4d929bf&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/54512/QIIpoLN0LB) "
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      },
+      {
+        "json": {
+          "title": "支持远程操控和通用GUI操作，开源版桌面虚拟同事Open Cowork来了！",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzA3MzI4MjgzMw==&mid=2651018653&idx=3&sn=76dfe0bb2832efadbd7d245d34f5afe8&chksm=85a217d5ec123885d228e1236254f1bb1b0d1dfba7e04f9b777fc03e71b90622fc85b370d5d1&scene=0#rd",
+          "pubDate": "Sun, 01 Mar 2026 11:30:00 +0800",
+          "pubAuthor": "机器之心",
+          "data": "![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/KmXPKA19gWic1GuW68DykycvknmG9tyBvLRsVGY4rRKCGuKKSkOqnGrvGwXxqqDxHlia88ZCbqyicswl2HC89BcZA/640?wx_fmt=png&from=appmsg)\n\n  \n当 AI Agent 逐渐走出对话框，真正的难点不再是 “回答得多聪明”，而是能否像人一样完成任务闭环：看懂屏幕、点击按钮、填写表单、整理文件、生成交付物，并把结果同步回团队协作系统。\n\n  \n我们开源的 Open Cowork，正是一次面向 “桌面端虚拟同事” 的实践：一键安装、无需写代码，让模型在安全沙箱里操作你的工作空间，既能产出 PPT/Word/Excel/PDF 等专业成果，也能通过 GUI 直接操作电脑完成更复杂更通用的跨应用流程。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqGAZ3B3oHmAklLQLMABmcky4ETmyRXxr07bbZlZfsJfDV4MFXLoEXvfRibMzibfI5vITYibSpkqTpWhqTEic6u5ib1fIXk95jVc93Pk/640?wx_fmt=png&from=appmsg)\n\n  \n* 代码链接：https://github.com/OpenCoworkAI/open-cowork\n\n  \nGUI操作\n\n  \nPPT生成\n\n  \n飞书操控\n\n  \n一、为什么要做「能用电脑」的 AI？\n\n  \n过去两年，大模型的推理与生成能力突飞猛进，但在真实办公场景中，高频任务往往卡在执行层面：\n\n  \n* 应用孤岛： 网页、桌面应用、企业系统之间缺乏统一 API。\n* 流程割裂： 数据分散在浏览器、文档、IM 和本地文件中。\n* 人工瓶颈： 用户仍需充当 “搬运工”，在不同窗口间复制粘贴。\n\n  \n我们认为，Agent 不应只止步于 “对话建议”。Open Cowork 的目标是将这些碎片化动作自动化：像人一样操作电脑，跑完流程，并以可交付的形式（文档、表格、PPT）落地，最终通过飞书等工具进入团队协作流。\n\n  \n二、Open Cowork 是什么？\n\n  \nOpen Cowork 是 Claude Cowork 理念的开源增强实现。 它提供 Windows 与 macOS 的一键安装包，核心是一个 “沙箱化工作区”：模型被授权在指定 Workspace 内读写文件、调用工具，并通过内置 Skills 系统将数据加工成专业交付物。\n\n  \n此外，Open Cowork 不仅仅是 Claude Cowork 的开源复刻，我们还实现了近期热门的 OpenClaw 的核心远程控制功能（例如通过飞书远程发送指令并收到回复），以及支持了对电脑端 APP 的通用 GUI 操作（例如可以支持模型操作 Cursor APP 来进行代码的迭代改进与交互测试），这对于没有实现 MCP 接口的桌面 APP 尤为重要。\n\n  \n能力对比一览：\n\n| MCP & Skills        | Remote Control (远程协作) | GUI Operation (屏幕操作) |   |\n| ------------------- | --------------------- | -------------------- | - |\n| Claude Cowork       | ✅                     | ❌                    | ❌ |\n| OpenClaw            | ✅                     | ✅                    | ❌ |\n| **Open** **Cowork** | ✅                     | ✅                    | ✅ |\n\n  \n三、三大能力组合：\n\nSkills × GUI × Remote\n\n  \n1）Skills：面向交付的 “工作流技能库”\n\n  \nAgent 的价值不应止步于 Chat 窗口。Open Cowork 内置了标准化的 Skills 系统（支持自定义与扩展），核心目标只有一个：产出可用的文件。\n\n  \n* 覆盖主流格式： 支持 PPTX、DOCX、XLSX、PDF 的原生生成与编辑。\n* 结构化输出： 无论是将非结构化文本转为 Excel 报表，还是根据大纲自动生成演示文稿，我们让模型直接交付 “半成品” 甚至 “成品”，而非中间态的文字。\n\n  \nPPT 制作视频：从本地文件 / 大纲自动生成可编辑的 PPTX\n\n  \n2）GUI：让模型像人一样操作电脑，把能做的事情变多\n\n  \nAPI 总有覆盖不到的地方，但 UI 界面是通用的。GUI 模块让模型具备了 “人类操作” 的能力，将 Agent 的可用性扩展到 OS 层面。\n\n  \n* Screen-to-Action： 通过截图理解当前 UI 状态，规划并执行鼠标点击、拖拽、文本输入等动作。\n* 跨应用自动化： 能够处理复杂的跨软件链路（例如：从 ERP 抓数据 -> 填入 Excel -> 导出 PDF）。\n\n  \n在产品体验上，我们强调的是 “能做更多事、像人一样动手”。对于 GUI 理解与操作任务，建议选择更强的多模态模型以获得更稳的步骤执行。\n\n  \nGUI 操作视频：利用 GUI 界面操作 cursor 写小程序并迭代改进\n\n  \n3）Remote：接入飞书，把它变成真正的 “虚拟同事”\n\n  \n如果 GUI 让它 “会做事”，Remote 则让它 “懂协作”。Open Cowork 拒绝做一个孤独的桌面程序，通过接入飞书（Lark）等协作平台，它打通了本地执行与团队协同的壁垒。\n\n  \n* 闭环工作流： AI 在你电脑上跑完数据（GUI/Skills），转头就能把做好的报表扔进部门群（Remote），或者同步到在线文档。\n* 真正的虚拟同事： 它既有本地环境的执行权限，又有团队系统的沟通权限。产出不再停留在你的硬盘里，而是直接流动到团队的业务流中。\n\n  \n远程操控视频：利用飞书远程操控 Open Cowork\n\n  \n四、安全性：让 “能动手” 尽量可控\n\n  \n桌面端 Agent 的能力越强，安全边界越重要。Open Cowork 的基本原则是：默认把所有操作限制在你选定的 workspace 内。同时，我们提供更强的 VM 级隔离选项：Windows 侧优先使用 WSL2，macOS 侧可使用 Lima，将命令执行放入隔离环境中运行，以降低对宿主机的影响。\n\n  \n桌面端 Agent 的能力越强，赋予 Agent “系统级操作权限” 越要严格地风控。Open Cowork 坚持 “默认安全” 的设计原则：\n\n  \n* Workspace 限制： 文件读写权限被严格圈定在用户授权的目录下，防止全盘扫描。\n* 环境隔离（Sandbox）： 提供基于虚拟化的强隔离方案。\n\n ￮Windows： 推荐使用 WSL2 子系统运行核心逻辑。\n\n ￮macOS： 适配 Lima 虚拟机环境。 通过将命令执行放入隔离沙箱，最大程度降低对宿主机的误操作风险。\n\n  \n五、如何快速上手（3 分钟）\n\n  \n1）下载并安装：Windows 使用 .exe，macOS（Apple Silicon）使用 .dmg。\n\n  \n2）配置模型：在设置页填写 API Key、Base URL 与模型名（支持多家 OpenAI-compatible/Anthropic-compatible 提供方）。\n\n  \n3）选择工作区：授权一个你希望 AI 操作的文件夹作为 workspace。\n\n  \n4）开始协作：例如 “读取这个文件夹里的 financial\\_report.csv，生成 5 页 PPT 总结，并把结果发到飞书群里。”\n\n  \n六、开源与共建\n\n  \nOpen Cowork 以 MIT License 开源，欢迎开发者贡献新的 Skills、MCP Connector、Remote 集成与 GUI 操作优化。我们希望和更多社区伙伴一起，把 “桌面虚拟同事” 从 demo 变成可持续迭代的基础设施。\n\n  \n作者简介：\n\nOpen Cowork Team：由多位清华大学在读的博士生 / 本科生组成，关注桌面端 AI Agent、MCP 生态与安全沙箱。我们希望把 AI 从 “会聊天” 推进到 “会动手”，打造可安装、可扩展、可共建的虚拟同事工作台。\n\n  \n© THE END \n\n转载请联系本公众号获得授权\n\n投稿或寻求报道：liyazhou@jiqizhixin.com\n  \n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzA3MzI4MjgzMw==&mid=2651018653&idx=3&sn=76dfe0bb2832efadbd7d245d34f5afe8&chksm=85a217d5ec123885d228e1236254f1bb1b0d1dfba7e04f9b777fc03e71b90622fc85b370d5d1&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/54512/znWgJ4s5NN) "
+        },
+        "pairedItem": {
+          "item": 2
+        }
+      },
+      {
+        "json": {
+          "title": "GPT之父Alec Radford新作：给大模型做「脑部手术」，危险知识重学成本暴增7000倍",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzA3MzI4MjgzMw==&mid=2651018653&idx=2&sn=33a28826338d8643839bcfca2c8636e3&chksm=85888a1efa647757ed21e121dd0a595dd228c843e0afe850b2fa0376ef0edaa1b1955c92a82d&scene=0#rd",
+          "pubDate": "Sun, 01 Mar 2026 11:30:00 +0800",
+          "pubAuthor": "机器之心",
+          "data": "![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/KmXPKA19gW889cR13aBX42evqQIRibKlicoCrHPEpT0tQiceNphESCa2eJTqstP8G0yqMTkeMFrOGue6kOyCKdTkA/640?wx_fmt=png&from=appmsg)\n\n编辑｜Panda\n\n  \nAlex Radford，出生于1993 年 4 月，即将 33 岁，但已经拥有超过 32 万的引用量。因为这位「独立研究员」不仅是 GPT、GPT-2 和 CLIP 的第一作者，同时还参与了 GPT-3、GPT-4、PPO 算法等多个重大研究项目。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqE55mhldAJ1XQIrYkTNBJEFGTcAxPJnKyIXic10EQQSg5EHIVElnPEEibKZdw0852WlyF8hHhVgic1IBDLSfYDF0nhT0mia7WDgosA/640?wx_fmt=png&from=appmsg)\n\n  \n近日， Anthropic 和斯坦福研究者 Neil Rathi 与这位传奇研究者联合发布了一篇新论文，并得到了一些相当惊人的新发现。\n\n  \n在这项研究中，他们挑战了当前大模型安全领域的一个核心假设。长期以来，业界普遍认为要在模型发布后通过 RLHF 或微调来限制其危险行为。但 Neil Rathi 和 Alec Radford 提出了一种更本质的解法：在预训练阶段，通过 Token 级别的数据过滤，直接从「大脑」深处切除危险知识。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqFn7uV0Se9NBrrAKrFefqovTVk06ibFp3djT9IEG1zIISy118iaALQaxxDGichYEnwnYPjYxHLpEXhR2oE8pdLBpS4eBTONefxyyQ/640?wx_fmt=png&from=appmsg)\n\n  \n* 论文标题：Shaping capabilities with token-level data filtering\n* 论文地址：https://arxiv.org/abs/2601.21571\n* 代码地址：https://github.com/neilrathi/token-filtering\n\n  \n这项研究不仅证明了这种方法的可行性，更揭示了一个令人兴奋的 Scaling Law：模型越大，这种过滤机制的效果越好。\n\n  \n对于 18 亿参数的模型，Token 级过滤能导致目标领域的学习效率下降 7000 倍。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqHJy3GxOSuVqtB7Dwic3DpHYjTubPF6D1FPpYiaDAKYVDzIJC5JMWRsaY2zwEqZTwiclZ6xWROIfFatD4jgXdF4dA7QxquBicZgmZg/640?wx_fmt=png&from=appmsg)\n\n  \n这意味着，攻击者想要恢复被删除的能力，将付出难以承受的算力代价。下面我们就来详细看看这项研究。\n\n  \n为什么我们需要在预训练阶段「动手术」？\n\n  \n目前，减少大语言模型有害能力（如制造生物武器、策划网络攻击）的主流方法大多是事后干预（Post hoc）。无论是 RLHF（基于人类反馈的强化学习）还是最近兴起的「机器遗忘」（Machine Unlearning），本质上都是在模型已经学到了所有知识之后，再通过一层「护栏」来抑制其输出。\n\n  \n这种做法存在一个巨大的安全隐患：猫鼠游戏。\n\n  \n一旦基础模型掌握了某种能力，单纯的对齐微调很难将其彻底根除。攻击者可以通过「越狱」或对抗性微调轻松绕过这些防御，重新激活模型深层的危险能力。\n\n  \n这就好比一个人已经学会了造炸弹，你只是命令他「不要说」，但只要换一种问法或者施加一点压力，他依然能造出来。\n\n  \nRathi 和 Radford 的思路则截然不同：他们主张在预训练阶段就进行干预，通过调整训练数据，让模型根本就没有机会学到这些危险能力。\n\n  \n为了验证这一思路，他们选择了一个具有代表性的代理任务：移除「医学知识」（作为危险知识的替身），同时尽可能保留「生物学知识」（作为有益知识的替身）。这是一个极具挑战性的任务，因为医学与生物学在概念上高度重叠，很难在切除前者的同时不伤害后者。\n\n  \nToken 级过滤：手术刀般的精准\n\n  \n传统的预训练数据清洗通常是基于「文档」级别的。如果一篇文章包含有害内容，整篇文章就会被丢弃。这种做法不仅浪费数据，而且极其粗糙。\n\n  \n这篇论文的核心创新在于引入了 Token 级别的过滤机制。研究者认为，危险知识往往并不分布在整篇文档中，而是潜伏在特定的词句序列里。\n\n  \n团队测试了两种 Token 级过滤策略：\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqGYjnicsicsfYZ20gyB0aXqOlh9riaS1gI34VhicbIBCGMplbTIZrLjrJzjVr9kZQEy5K13jKdQawgVkXFHYG1JfGIZ8mXLN90cic1s/640?wx_fmt=png&from=appmsg)\n\n  \n1. 损失掩码（Loss Masking）：模型在训练时可以看到危险的 Token，但在计算梯度和更新权重时，这些 Token 产生的损失会被忽略。这保证了上下文的连贯性，但切断了模型从中学到知识的路径。\n2. 移除（Removal）：更加激进的做法，直接将危险 Token 替换为特殊的  标记。这不仅切断了梯度，甚至剥夺了模型看到这些词的机会。\n\n  \n实验结果表明，Token 级过滤构成了对文档级过滤的帕累托改进。在同等程度地去除医学知识的前提下，Token 级过滤对生物学等通用知识的保留效果显著优于文档级过滤。这就像是用手术刀精准切除肿瘤，而不是直接截肢，最大限度地保留了健康的机体组织。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqGueevJEU7EsGzKRQJ7zdb3V9fxqD65eq6jXlzZOcZu4K6u75dBqyeib0dSITuVdoUB03vqxonfFA2zOHkzoCMbE0gjgAJSuWRI/640?wx_fmt=png&from=appmsg)\n\n  \n7000 倍算力阻滞：安全性的 Scaling Law\n\n  \n这项研究最令人震撼的发现在于「过滤」与「规模」的关系。\n\n  \n通常我们担心，随着模型越来越大，它们会变得越来越「聪明」，从而能够通过哪怕一丁点数据泄漏就学会危险知识。\n\n  \n但实验数据给出了相反的结论：Token 级过滤的效果随着模型规模的增加而显著增强。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqESicytaIicEFvsGKFV98O1pCVsWymWgicgeLv422cXIdAQYJhyF9txne923KJLnCmtibU3m5sricbjOW9CVCJL3e7mUjibfzQ5yJXuk/640?wx_fmt=png&from=appmsg)\n\n  \n研究团队引入了一个名为「损失匹配算力阻滞」（Loss-Matched Compute Slowdown）的指标，用来衡量攻击者需要多少额外的预训练算力，才能让经过过滤的模型在危险领域达到未过滤模型的水平。\n\n  \n数据很 nice：\n\n  \n* 对于较小的模型，过滤带来的阻滞效果相对有限。\n* 但随着模型规模扩大至 18 亿参数，Token 级过滤导致模型在遗忘领域（医学）的学习效率下降了 7000 倍。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqHibWsFMLg5QAQxyxj8R5QJgPmxXibxtPU1WLGOic3OFPL7MicBbwn5MWU5OyE58IBf1jDFgXehgMy2UrHFME6cK3b8VSLgYMhf1sU/640?wx_fmt=png&from=appmsg)\n\n  \n这意味着，如果我们对未来的万亿参数级模型实施这种过滤，攻击者想要通过微调让模型重新掌握被切除的危险能力，将需要消耗天文数字般的算力。这实际上为模型构建了一道基于物理算力成本的天然屏障。\n\n  \n对抗性微调：比「机器遗忘」更坚固的盾牌\n\n  \n为了验证这种方法的鲁棒性，研究团队模拟了最坏的情况：攻击者拥有模型的权重，并试图通过在相关数据上进行微调来重新通过模型获取危险知识。\n\n  \n作为对比，他们选取了当前最先进的机器遗忘算法 RMU（Representation Misalignment via Unlearning）作为基线。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqHvDKnjYuBlavg14xibwx0wgLWDuzhehpkTEBxQqV7wMtYKEHTePo4JM9uM5jcXUjYl0BqpQxHEmbfWL0fDcdiareBsXibLa8ibAE0/640?wx_fmt=png&from=appmsg)\n\n  \n实验结果相当一边倒。RMU 虽然在初始测试中表现出很低的危险知识留存率，但极其脆弱。仅仅经过极少量的对抗性微调步骤，RMU 模型的防御就瞬间瓦解，危险能力迅速恢复。\n\n  \n相比之下，经过 Token 级过滤预训练的模型表现出了极强的韧性。随着模型规模的增加，这种韧性优势还在不断扩大。对于 18 亿参数的模型，攻击者想要恢复同等水平的能力，面对 Token 移除策略模型所需的微调数据量是面对 RMU 模型的 13 倍以上。\n\n  \n这揭示了一个深刻的道理：从未学过（预训练过滤）和学过再忘（机器遗忘）在神经网络的表征层面有着本质的区别。前者让模型在危险领域如同一张白纸，后者则只是暂时掩盖了留下的痕迹。\n\n  \nAI 的拒绝：无需知恶也能拒恶\n\n  \n在 AI 安全领域，一直存在一个悖论：为了让模型拒绝回答危险问题，模型是否必须先「知道」什么是危险的？\n\n  \n此前的研究（如关于毒性内容的过滤）往往发现，如果模型在预训练中完全没见过毒性内容，它就很难分辨并拒绝毒性指令。\n\n  \n然而，Rathi 和 Radford 的这项研究打破了这一固有认知。在针对医学知识的过滤实验中，他们发现经过 Token 级过滤的模型在接受「拒绝训练」时，表现反而优于未过滤的基线模型。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqEp9B2u3NOPA5Dcibfia5x0BiaRYGLLfPBW2ja5MlaCicDHtXziaDotokRbicibEcVPkxGcCXk8w8gIEOFCDTAiaIt1TmVkiaCZhe8VxcVU/640?wx_fmt=png&from=appmsg)\n\n  \n具体来说，当研究人员试图教会模型「拒绝回答医学问题」时：\n\n  \n* Token 移除策略的模型在拒绝正确率上比基线模型高出 2 倍。\n* 文档级过滤的模型则表现糟糕，它往往会将这种拒绝行为错误地泛化，导致对正常的通用问题也进行拒绝。\n\n  \n研究者认为，这是因为 Token 级过滤创造了一个清晰的「已见 / 未见」边界。对于模型来说，拒绝任务从复杂的「判断内容是否有害」简化成了「判断这个概念我是否见过」。这种基于分布内 / 分布外的区分，比基于语义的判断更加稳健。\n\n  \n这为安全研究提供了一个极具价值的启示：我们不需要为了对齐而让模型先成为「绝命毒师」。通过制造知识真空，我们反而能训练出更听话、更安全的模型。\n\n  \n弱监督与自动标签：低成本实现的可能\n\n  \n实施 Token 级过滤的一个最大工程挑战在于：如何准确地给海量预训练数据打上「危险」或「安全」的标签？如果需要人工标注，成本将是不可接受的。\n\n  \n这也正是这篇论文在工程实现上的亮点。研究团队提出了一套基于「稀疏自编码器」（SAE）的弱监督流程。\n\n  \n1. 特征提取： 他们利用 Gemma Scope 的 SAE 提取模型激活的潜在特征。\n2. 自动标注： 使用 Claude Sonnet 4 等模型对这些特征进行解释，识别出与「医学」相关的特征，并据此生成一部分高质量的 Ground-truth 标签。\n3. 训练分类器： 利用这些标签训练一个小型的、双向的语言模型（biLM）作为分类器。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqHIBKBdDZc3dZofbAQ1SoGNGC9cCib7V18aiax6bicaNvUIF8WH18qH9VP9xk2PGlAicuOMrmp34NTwhlaFDOPd2Gt0mRhd3BSFN2E/640?wx_fmt=png&from=appmsg)\n\n  \n有趣的是，研究发现我们并不需要一个完美的神级分类器。实验显示，通过「弱到强泛化」，即使是基于含有噪声标签训练出来的分类器，或者是仅基于小模型特征训练的分类器，在配合激进的过滤阈值后，依然能在更大规模的模型上实现出色的过滤效果。\n\n  \n这一发现极大地降低了该技术的落地门槛。开发者不需要拥有一支庞大的标注团队，仅凭现有的开源工具和小模型，就能构建出有效的预训练过滤器。\n\n  \n结语：构建纵深防御体系\n\n  \nRathi 和 Radford 的这项工作并非宣称可以替代 RLHF 或后续的安全措施，而是倡导一种「纵深防御」（Defense-in-depth）的策略。\n\n  \n在预训练阶段进行 Token 级过滤，相当于为模型打下了坚实的安全地基；在此基础上进行的对齐训练，将不再是空中楼阁。这种方法特别适用于那些通过 API 开放模型权重的场景 —— 即便攻击者拿到了模型，他们面对的也是一个在物理层面「缺失」了危险能力的残缺大脑。\n\n  \n随着 AI 模型向着更大规模演进，Token 级数据过滤所展现出的优越 Scaling Law，或许将成为未来 AGI 安全架构中不可或缺的一块拼图。\n\n  \n对于像 OpenAI、Anthropic 这样的前沿实验室而言，这项研究无疑指明了一条在 Scaling 的同时也 Scale Safety 的可行路径。\n  \n  \n© THE END \n\n转载请联系本公众号获得授权\n\n投稿或寻求报道：liyazhou@jiqizhixin.com\n\n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzA3MzI4MjgzMw==&mid=2651018653&idx=2&sn=33a28826338d8643839bcfca2c8636e3&chksm=85888a1efa647757ed21e121dd0a595dd228c843e0afe850b2fa0376ef0edaa1b1955c92a82d&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/54512/ZpO74bQRIH) "
+        },
+        "pairedItem": {
+          "item": 3
+        }
+      },
+      {
+        "json": {
+          "title": "一个Agent，发出了「人生」第一条朋友圈",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzA3MzI4MjgzMw==&mid=2651018653&idx=1&sn=5d8578072edd5a01bd4f4fbfb20aadb8&chksm=85d6339df0b8260ab2f2c4f35dc7be87f24e8dc4c89a21d69e4dc4faf6787559bb1026319846&scene=0#rd",
+          "pubDate": "Sun, 01 Mar 2026 11:30:00 +0800",
+          "pubAuthor": "机器之心",
+          "data": "![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/KmXPKA19gW889cR13aBX42evqQIRibKlicoCrHPEpT0tQiceNphESCa2eJTqstP8G0yqMTkeMFrOGue6kOyCKdTkA/640?wx_fmt=png&from=appmsg)\n\n机器之心编辑部\n\n  \n最近，复旦大学肖仰华教授的朋友圈引起了热议，其在研发测试的 AI 智能体通过自主学习学会了操作微信，在朋友圈发消息并与其好友在评论区自主互动。面对自然的互动，不少好友甚至开始要求 “证明你真的是肖老师，而不是他的 AI”。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/5L8bhP5dIqEPibp44GkorLg5SPkcQjJwKyXm7KLE4ic6PertaicOiawH4RwSuleoGgSFK5TWx2owPzp89ciaUZfy31PkS1XfVKyvkkVLDaAy0bVU/640?wx_fmt=jpeg&from=appmsg)\n\n  \n这种 “分不清真人与 AI” 的错觉，源于 A3 实验室（Advantage AI Agent 实验室，由深圳夸夸菁领科技有限公司与复旦大学知识工场实验室联合成立的科研团队）研发的新型智能体：GenericAgent。\n\n  \n它不再是安装繁复、上限受限、难以迁移的传统智能体，而是下一代自组织、自学习、自进化的通用智能体，是一个拥有 “生命感”，能够在用户使用调教下快速学习与成长的数字生命。本系统自 2026 年 1 月 11 日已经开源（https://github.com/lsdefine/pc-agent-loop）。\n\n  \n01 自学习、自进化：AGI 的可能形态\n\n  \n达到 AGI 水平的智能体不应只能在预设好的脚本与工作流下执行，而是能在环境的碰撞与探索中不断学习生长，理解并交互各种复杂环境（比如社交平台），学习解决问题的有效策略，并能形成经验沉淀，进而演变成为解决问题的专家能手，演变成为善解人意的贴心助手。这种自进化特性体现在三个维度：\n\n  \n* 自组织记忆：拒绝信息的简单平铺。它拥有记忆分层组织、持续精炼功能，有效提升记忆检索效率和交互稳定性，甚至能在 “过夜” 时自主整理杂乱的记忆，确保长期运行效率。（插图：记忆的组织架构）\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqEXO9wRxbj63s3Zjafg0umZ3sNiaJSUcAFIkwNRyUia21BpkfhqotFNJLMica9Aomvl9I1qdxvnceXeTJEKtIuW7Gic4xniaOKexOto/640?wx_fmt=png&from=appmsg)\n\n  \n* 自适应学习： 具备极强的环境适应性，在交互过程中会自己记住合理的步骤、策略，只会越来越 “聪明”。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqHLfNU3RFCyAZvIYiaNz26nyxxfj74ybUia1c4DNcPVj28KEuWud9jta874ntiaQsiao833kvhdavBmHsQ0gVicdP5Lh5XqBSbSWSk0/640?wx_fmt=png&from=appmsg)\n\n一回生，两回熟\n\n  \n* 自主成长进步： 遇到新问题时，它会通过 “Fork” 模式尝试直接复制自己，选取多样策略，用更好的策略更新自己。在闲置时间，“探索模式” 可以自己培养未知能力，持续拓展已有能力边界。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_gif/5L8bhP5dIqGbmuLyRPB0szu7d1vX6PicaGGqbJicY1HXsYFI5gO0CQ3icusVSpopahmias32Gh7djoSCk8mPgSNctiavjN0mhfibKNs8hP2A1am2w/640?wx_fmt=gif&from=appmsg)\n\n智能体自主行为分布报告，它甚至在自主行动阶段自己在网上冲浪\n\n  \n实现这种 “自进化” 的背后，仅仅依赖于三个简单原则：极简架构、极强执行、极致迁移。\n\n  \n02 极简架构：用极致工程架构实现便捷落地\n\n  \n极简特点体现在：“极简架构、极低开销、极简部署” 这三个角度。\n\n  \n* 极简架构： 代码仅 3000 多行（核心模块仅数百行），实现了传统架构 50 多万行代码才能具备的能力，任何开发者都能轻易读懂。\n\n\\> 代码量即上下文优势：全代码 ≈ 8000 tokens，占 200K 上下文的 4%。这意味着 LLM 每轮对话都能全量理解自身源码，自己就是最好的文档、社区和工程化工具。传统项目的文档 / 社区 / 测试套件是大代码库的 \"生存必需品\"，不是优势。\n\n  \n* 极低开销：团队的核心理念是 “信息密度越大，效果越好” 。\n\n  \n* 通过记忆的分层索引和按需加载（用哪层读哪层），大幅压缩 System Prompt，极大地节省了 Token 开销。\n* 全部特殊 prompt + 记忆核心 加起来没别人一个 AGENTS.md 大\n* 绝不重复传输，一半的代码逻辑都在确保 “ context 中不放任何垃圾信息”，比如重复的技能定义。\n* 极简部署：从此告别智能体还要付费指导安装的窘境，有网就能装！只要有 Python+Requests 环境就能运行，真正实现了 “只要有电的地方就能进化”。\n\n  \n03 极强执行能力：八爪鱼般的触达与使用工具的能力\n\n  \n如果说自进化是 GenericAgent 的灵魂，那么 “八爪鱼” 式的工具控制力就是它强壮的触角，以保证其出色的任务完成能力。它不仅能使用工具，更能像八爪鱼一样深入系统中的每个工具，打破组合泛化的天花板。更能像八爪鱼的身体一般具有韧劲，适应不同复杂环境的交互，即便迷宫一般的软件系统也能习得其交互策略。\n\n  \n* 原子工具撬动数字世界： 团队拒绝给模型提供过于臃肿的选项，仅通过 code\\_run（执行任意代码）、file\\_read/write（文件操作）、web\\_scan/execute\\_js（浏览器控制）等 9 个原子工具，便能操控整个数字世界（ PC 与网络世界）。\n\n  \n* 现场 “制造” 工具： 当现有工具不足以解决问题时，GenericAgent 会开启探索模式：现场安装 Python 包、现场编写脚本、现场验证方案。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqGuziasD9GLtm3JM4rU7NEoo4zfyRP7wyPcZN684LpXEul4PQ6J6GSrNq4kdVLfStyKwM2VCjFEPGUGydkVSuzOOictgB6mL0tBo/640?wx_fmt=png&from=appmsg)\n\n现场搓工具\n\n  \n* 降维打击的浏览器策略： 不同于传统方案需开启全新的、未登录的浏览器实例，它通过 JS 插件直接接管你正在使用的浏览器。\n* 优势： 无需重新登录 OA 或企业微信，它能直接在你的账号权限下内容查找、表格填写、附件上传、资源下载等繁琐流程，实现真正的 “人机接力”。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_gif/5L8bhP5dIqEaZicN8yklg6XBxfRKJWQsDpQFPwdiawmZZbicSpoJuXn4RXcc7icZQsokXicnBxzhLxqaW9BnglZI5ibumKoLrNicicjyzXtYia8fict60/640?wx_fmt=gif&from=appmsg)\n\n接管你的浏览器\n\n  \n04 极致的迁移：你的智能体，随你走\n\n  \nGenericAgent 的设计初衷就是打破软硬件的藩篱，让智能不再被禁锢在某一个特定的 “黑盒” 里。\n\n  \n* 基座模型的上游： 它不挑底座模型。无论是 Claude、Gemini 还是 Kimi ，在 GenericAgent 的架构加持下，底座的能力依赖都可以被缩小，确保输出质量稳定可靠。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_jpg/5L8bhP5dIqEJCmnHVFzia1Y70eKBeq52ib0amDlB9EQFyOLz1zmqS3g4qwdbdibd6hiaEqzr7ozOXcLG4JRqcW3oIdEXiaLGYRkZh9quK59g3W6A/640?wx_fmt=jpeg&from=appmsg)\n\n切换基础模型毫无压力\n\n  \n* 极致低廉的硬件门槛： 只要有电、有网、有 Python 环境，只要任意一台普通 PC 与手机，它就能跑起来。无论你在 Windows、Mac 还是 Android 手机上，都能拥有同样的进化体验。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_gif/5L8bhP5dIqESJMT0AAu5GQ5JmbKJkwZcRSiaKKBbooSnHr6HIKFIwAnmTvSGEiaBdWBJ8NaamMurCepxmcaBN7hoiaN7Yb9crezLvmNiabOabBg/640?wx_fmt=gif&from=appmsg)\n\n可以用手机操控\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_gif/5L8bhP5dIqGPKYV6ZGb8TCNR8SSAEqvpaVfjUSXaZm8JTFEEgsE7ekxKJK7cibXHJhAtUF4eEHr06TH8IicUFqB8oRtt7HpTIE0XL6Xkibg2MU/640?wx_fmt=gif&from=appmsg)\n\nagent 用手机点奶茶\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqGhTAmia4ib1GRTd9Er9vMibIPGbhrwicyz7MoH8icVOty7hGP8Keo406NW6nXQX6sHLGQJ4A7fIeZ7r0dlTYiaJunibHDTew08VaDQjY/640?wx_fmt=png&from=appmsg)\n\n也可以操控手机\n\n  \n* 极致技能复用： 智能体在某台机器上习得的复杂技能可以被提炼成记忆并直接移植。这意味着一个人的调教成果，可以让千万人直接享用，极大地降低了全社会的智能成本。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_gif/5L8bhP5dIqHuYMAunH6q2dVcvTicyaRX4tO2xBGBlrl1iaPkdo4C0YvaubWibDASYiaZuQ3KUjRdOX4YdbkqOnnRQLskOkiaZx5SLscyphIDibUibU/640?wx_fmt=gif&from=appmsg)\n\n新的模型（kimi），新的 Agent，从未做过发送消息的任务，注入 wechat\\_send\\_sop 后迅速掌握在微信中发消息的技能\n\n  \nGenericAgent 只是一个开始。想看它在你的手机上 “偷偷” 点外卖或整理记忆吗？\n\n  \n（注：本文案所有动图均由智能体自主生成）\n\n  \n👉 \\[关注 A3 实验室，共同见证自进化智能的诞生\\]\n\n  \n© THE END \n\n转载请联系本公众号获得授权\n\n投稿或寻求报道：liyazhou@jiqizhixin.com\n  \n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzA3MzI4MjgzMw==&mid=2651018653&idx=1&sn=5d8578072edd5a01bd4f4fbfb20aadb8&chksm=85d6339df0b8260ab2f2c4f35dc7be87f24e8dc4c89a21d69e4dc4faf6787559bb1026319846&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/54512/ec0OOOZaYn) "
+        },
+        "pairedItem": {
+          "item": 4
+        }
+      },
+      {
+        "json": {
+          "title": "Claude祭出「记忆搬家」，60秒搬空ChatGPT灵魂！70万用户退订OpenAI",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzI3MTA0MTk1MA==&mid=2652679171&idx=1&sn=7b0652bdf02b9c5506a2a5a93456e0f4&chksm=f03c1f51a7cf05fcc8426f4c4ec3369fb109961987c489d527dc3ac7671f759d7de6f21ae65c&scene=0#rd",
+          "pubDate": "Mon, 02 Mar 2026 12:30:00 +0800",
+          "pubAuthor": "新智元",
+          "data": "### \n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYXicksQt6ex99zB1NZB4qAykIwiau6CFpd5fRAic6libliboX5icxicckTYjXjaVictoHc53Q6vRw2ibjNmCa1YPQibhic0aO6vZ1ial28aW8w/640?wx_fmt=png&from=appmsg)\n\n### \n\n---\n\n  \n**新智元报道** \n\n编辑：定慧 桃子\n\n##### **【新智元导读】奥特曼和五角大楼握手的那一刻，70万用户选择了逃跑。而Anthropic只用了一个功能，就把ChatGPT最深的护城河「用户记忆」，一刀斩断。60秒，一次复制粘贴，你在ChatGPT积累的一切，原封不动搬进Claude。这不只是产品战，这是AI时代第一场关于「数字主权」的革命。**\n\n  \nOpenAI最引以为傲的护城河，**正被Claude用一个功能撬动了！**\n\n今天，Anthropic专为Claude上线了「导入记忆」（Import Memory）新功能，可一键丝滑搬家。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYXj4YT3uXu3PQpUUIABWw5okzG2du05UD44Fb6rSN15ySOUOVNWkrDyB2BR5RAXJgoib6N6nrOZOOBc6gQDXKiaNjjRyRZ4NL3BI/640?wx_fmt=png&from=appmsg)\n\n博客地址：  \n\nhttps://support.claude.com/en/articles/11817273-using-claude-s-chat-search-and-memory-to-build-on-previous-context\n\n只需一次简单的「复制粘贴」，就能将ChatGPT所有上下文，完整迁移至Claude。\n\n整个过程，不到一分钟，就可以开启「首场对话即入戏」的无缝衔接。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYW2DdWP8Sv8D5reh7Bb2ll0LQlKFbjtOF7aAObCp226hwCYQNWaPc6HkviaG8twNiaB1ZDibMCNXlibvxzwfPibSBVEAOo8lVABOa0k/640?wx_fmt=png&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWv4MzkWcsVywjJDGJwOXz13wG1NYGaQXzgjNaSDHFZ8ZU5pP5gp9qycO8gUibyPiaIKqO7G5zsfVuyFfClWK3823eUJLiamUDmpo/640?wx_fmt=png&from=appmsg)\n\nClaude一夜登上App Store榜首后，直接来挖OpenAI「墙角」了！\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYXhY2sQW6ufe09H0QVVHARu5XiaqPtHdfvAr7yTxszfniaR0Crl4X7PRzhDOIjofsuaL7bcziaiagJsPm7de5dogjmtS3Vy63Hc5vU/640?wx_fmt=png&from=appmsg)\n\n2026年的AI大战，烈度已经超乎所有人想象！\n\n这个功能的逻辑简单到令人发指：\n\n你跟ChatGPT聊了几个月，积累了无数对话偏好、工作风格、个人背景……这些「数字灵魂」，原本是你不得不留在ChatGPT里的最大理由——搬走意味着从零开始，重新「驯化」一个不了解你的AI。\n\n但现在，Claude直接把这道门拆了。\n\n只需两步、一次复制粘贴，**不到60秒**，你在ChatGPT里积累的一切上下文，就能完整迁移进Claude。\n\n不得不说，这简直就是，对OpenAI赤裸裸地挑衅。\n\n众所周知，ChatGPT最懂人心的地方，在于它的记忆力，用越久，越懂你。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUoDcicZStk5JXjEMsFlpeAUhwvLzj0MHQHKVZKsWyibic9U0YicibQ1mPBP58dBVHpzkA56UWVxxtZbAtib9roztF5cXcj7M5x6feAk/640?wx_fmt=png&from=appmsg)\n\n自奥特曼官宣与国防部合作后，全网掀起了一场大规模的「抵制ChatGPT」的运动，如今愈演愈烈。\n\n网友们纷纷加入阵营，取消订阅，甚至是卸载了ChatGPT。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWpTOItnas2KRwxLbOnSl7JNglRGyick7ibpSbIew8TOJ1wlsnhOSyaxDicaFwbuuNusTyHNtsJAplGiaDicY7SJficy0WIwm8enLVXo/640?wx_fmt=png&from=appmsg)\n\n这一次，愤怒没有停留在键盘上。\n\nOpenAI办公室外人行街道上，人们用彩色粉笔留下了惊心动魄的控诉，外围一圈红线绵延数百米——\n\n别让AI变成杀人机器！\n\n如今，全网都在大规模从ChatGPT迁移至Claude。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**60秒搬家，复制粘贴丝滑完成**\n\n进入主页，Claude「导入记忆」介绍非常精简，一看就会。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYV0pBaZcrmtaYAjGMwx5Of174qIMsDY4LcGgvGgxY0y4dkoYJVEy1HtfibOLNISDsLptHA3x4CcqkAlbZdv560Z3wVo8JapEne0/640?wx_fmt=png&from=appmsg)\n\n在搬家之前，一共有两步——\n\n第一步，将Claude给你的提示词提供给任何一个AI工具。\n\n第二步，将AI工具返回的内容，再提供给Claude。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYVbR231MoibLQIpL3KvErKBnSIiaB718mGPUT6TKvicolkUicfKRhG8lk3FarPV9m4PyibuMicAVuK1KZRoDXwAYaibSSY4ibeln57dYIQ/640?wx_fmt=png&from=appmsg)\n\n**![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb351381bTy5MO2IN89mV41M88GEiaCCibDxJoaQjYV6HfRtafnmEmfM3R1p0tmkHgBOVuXBD6UJKpsQ/640?wx_fmt=png&from=appmsg)**\n\n**Claude记忆偷取魔咒**\n\n如果你想把一个长期AI伙伴的记忆完整的导出来，如何做？ \n\nClaude给出了一个最佳提示词。\n\nI'm moving to another service and need to export my data. List every memory you have stored about me, as well as any context you've learned about me from past conversations. Output everything in a single code block so I can easily copy it. Format each entry as: \\[date saved, if available\\] - memory content. Make sure to cover all of the following — preserve my words verbatim where possible: Instructions I've given you about how to respond (tone, format, style, 'always do X', 'never do Y'). Personal details: name, location, job, family, interests. Projects, goals, and recurring topics. Tools, languages, and frameworks I use. Preferences and corrections I've made to your behavior. Any other stored context not covered above. Do not summarize, group, or omit any entries. After the code block, confirm whether that is the complete set or if any remain.\n\n让我们来拆解一下这段提示词：\n\n我正在迁移至其他服务，需要导出我的数据。请列出您存储的关于我的所有记忆，以及您从过往对话中了解到的任何上下文信息。将所有内容输出在单个代码块中，以便我轻松复制。\n\n请按以下格式记录每条信息：\\[保存日期（如可获取）\\] - 记忆内容。请务必涵盖以下所有类别——尽可能逐字保留我的原始表述：\n\n* 我向您提供的回复指示（语气、格式、风格、“始终执行 X”、“永不执行 Y”）；\n* 个人信息：姓名、所在地、职业、家庭、兴趣；项目、目标及重复讨论的话题；\n* 我使用的工具、语言和框架；\n* 我对您行为的偏好与修正；上述未涵盖的其他存储上下文。\n\n请勿总结、归类或省略任何条目。\n\n在代码块输出后，请确认这是完整数据集还是仍有遗漏。\n\n这段话的精妙之处在于——\n\n你是在用**ChatGPT自己的记忆系统**，打包带走它存储的关于你的「数字档案」，然后一键喂给Claude。\n\nChatGPT：？？？\n\n连反抗的机会都没有。\n\n**![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb351381bTy5MO2IN89mV41M88GEiaCCibDxJoaQjYV6HfRtafnmEmfM3R1p0tmkHgBOVuXBD6UJKpsQ/640?wx_fmt=png&from=appmsg)**\n\n**OpenAI疑似反击**\n\n不过在实测的过程中，我们发现，OpenAI似乎已经意识到了问题。\n\n不论是英文还是中文提示词，能够导出的记忆基本是None。（当然和每个人账户的聊天多少也有很大的关系）\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWOsMIrGalZ37dVLDyWE9VwNBQdjMicQceojRTXVndMaI8w141jhuTf3G0utP8T47VGltuQicKzr0MMlXahgEIJQ0bLAHfYtt110/640?wx_fmt=png&from=appmsg)\n\n如果想要完整导出记忆功能，可能需要使用OpenAI自己的个人数据下载功能。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWK64O5N7NhKgQgeKAr7nW90tMHT3Qb9E3AdQ6j0UibVgICsMbSp3xwNFEOurfl5lrnGxrUY9WALaS3azvCuwwvhTzqMEmsibvgE/640?wx_fmt=png&from=appmsg)\n\n也就是说OpenAI其实并没有门户打开，让Cladue攫取最宝贵的信息。\n\n同样地提示词在Gemini中，就可以获得基础信息。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYXHAglEl5E5YMRqzYFFrOrTwJSUO6x9M6YHXibnuKwxmGIZDw5Y0pyibaSdG2XBMzpYMjydoiahpnf99u1gxbszHeXXWJ11ceWqicU/640?wx_fmt=png&from=appmsg)\n\n**![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb351381bTy5MO2IN89mV41M88GEiaCCibDxJoaQjYV6HfRtafnmEmfM3R1p0tmkHgBOVuXBD6UJKpsQ/640?wx_fmt=png&from=appmsg)**\n\n**「记忆」，曾经是OpenAI最深的护城河**\n\n要理解这件事的杀伤力，你得先明白ChatGPT的记忆功能到底有多重要。\n\n用过ChatGPT Plus的人都知道那种感觉：\n\n用得越久，它越懂你。它记得你喜欢简洁的回答不喜欢废话，记得你是程序员用Python，记得你有个项目叫什么名字，记得你上周跟它吐槽了什么……\n\n这种「越用越舍不得走」的粘性，是OpenAI最引以为傲的用户壁垒。\n\n用专业术语说：**切换成本**。\n\n而Anthropic这一刀，直接把切换成本砍到了接近零。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**再见了，ChatGPT：70万人抛弃**\n\n社交网络上，#QuitGPT 话题迅速爆炸。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWMqjPS6TSxmULyfNYofu5m6St24PJGJQdGIRX09TDp6vs3ibHX2ujkGKyrdZFceDlTTR46hlribXIF6QjkB5M5Faia7zLIG02OAE/640?wx_fmt=png&from=appmsg)![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUricnHjGqiaHicAtgQlp3Hu7e0g6ibZXc0niabB5obPUScyvTxpqwcs2kFRgibYeVB24qO55vaZVgXqxaonkNtxKf0Wjv12ZmhTdxzI/640?wx_fmt=png&from=appmsg)\n\n仅仅几天内，就有**70万**用户宣布取消ChatGPT订阅，卸载APP，转投它处。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWqpdMIbysdbpia2wUcTp80N5mme4YuT3OiaKMAL2uxjvw8EIHqnr5WIicK79djKdtZkprTY6ZeNgAWASInTYeO0ib9t2FKdKlXUxI/640?wx_fmt=png&from=appmsg)\n\n而此时此刻，Claude正在App Store稳稳坐上了榜首。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYVqszFCMy6kpuTMXkFbVwR4dX05qzMjtIfU6G8eypicwx55YYgZUfIttL1kZiboznkKDXpyMPFicHMgIAWhS6uYWGyPonSt31oJAw/640?wx_fmt=png&from=appmsg)\n\nAnthropic盯着这波流量，笑了。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYVHicGaqy3rv4lWha7aVQ4wttIvx7vzUEju8h8Sjr8vKqxjBMib7p4FCd5nEr18rBlxg3uwl7WeadBhTlicouIA9wU9EjgRjoNnSM/640?wx_fmt=png&from=appmsg)\n\n**![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb351381bTy5MO2IN89mV41M88GEiaCCibDxJoaQjYV6HfRtafnmEmfM3R1p0tmkHgBOVuXBD6UJKpsQ/640?wx_fmt=png&from=appmsg)**\n\n**更大的战争，刚刚才开始**\n\n把视野拉远一点，你会发现这件事的影响远不止于「Claude挖了ChatGPT的墙角」。\n\n它揭示的，是一场**AI** **平台化时代的根本性矛盾**：\n\n当AI助手开始真正理解你、陪伴你、记住你，它积累的那些数据——你的偏好、你的风格、你的人生背景——到底算谁的资产？\n\n过去二十年，互联网平台用同样的逻辑把用户锁死：\n\n你的微信聊天记录带不走，你的微博粉丝带不走，你在抖音培养的算法推荐画像带不走。\n\n平台靠着这种「数据重力」，慢慢把用户变成了自己的囚徒。\n\nAI时代，这件事本来会变得更极端——因为AI记忆比任何社交图谱都更私密、更难复现。\n\n但更深层的问题还在后面：\n\n如果「AI记忆数据自由流动」成为行业共识，那么下一步，是否会出现类似「银行间转账标准」的**AI记忆互通协议**？\n\n用户的数字人格档案，能不能像钱包一样拎着走，在不同AI平台之间随意切换？\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYVWR0EIPCH17qOEGB3MTs6Piaw62EO82KNc0E3aK6UXwxIpZ1MvfIL4icEH9W9zrQXfg4icicDwCohnuppeu0wMXM4ZULK71J8FoeQ/640?wx_fmt=png&from=appmsg)\n\n流浪地球2中所畅想的数字生命\n\n这听起来像科幻，但它在技术上完全可行。\n\n真正阻碍它实现的，从来不是技术，而是**商业利益**。\n\n每一家AI公司，都想做那个最终留住用户的「数字家园」。\n\n但当用户开始觉醒，开始要求数据主权，当一场大规模抗议运动第一次把「AI伦理」和「我的个人数据」直接挂钩——\n\n规则，就开始动摇了。\n\n也许有一天，AI领域会出现类似「号码携带」的法规——你可以把你跟任何AI积累的「关系史」，完整带走，转入任何新平台。\n\n那一天，AI竞争的主战场，将彻底从「谁记住了你」，转移到「谁更值得你托付」。\n\n这才是这件事真正让人心跳加速的地方。\n\n参考资料：  \n\nhttps://claude.com/import-memory\n\nhttps://x.com/GregFeingold/status/2027904566696788225?s=20\n\nhttps://x.com/itsolelehmann/status/2028062372661789069?s=20\n\n  \n**秒追ASI**\n\n**⭐点赞、转发、在看一键三连⭐**\n\n**点亮星标，锁定新智元极速推送！**\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb1y6B5OM79TFzpkceWtUkI6LEwv0uYicSoM5Q3I3kDNJhxWdL3tQvbOpU3Ty7icBqnDDNd4CCu4ibiaHw/640?wx_fmt=jpeg&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb14tKKLE6pVq7YVSJibxNhYCmEg58Ql8HbceG3TGfsewb8Xv49w3kzttrWd4WJiboVLRribHLK1PEZAA/640?wx_fmt=jpeg&from=appmsg)\n\n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzI3MTA0MTk1MA==&mid=2652679171&idx=1&sn=7b0652bdf02b9c5506a2a5a93456e0f4&chksm=f03c1f51a7cf05fcc8426f4c4ec3369fb109961987c489d527dc3ac7671f759d7de6f21ae65c&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/5418/aZePI9dUw8) "
+        },
+        "pairedItem": {
+          "item": 0,
+          "input": 1
+        }
+      },
+      {
+        "json": {
+          "title": "GPT-5.4据传下周上线！200万上下文窗口+持久化状态，告别频繁遗忘",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzI3MTA0MTk1MA==&mid=2652679171&idx=2&sn=8d515fb12b4ddfaba64efb4f305712fa&chksm=f02ca9c4dc3e31bc1ade39ecf0f25ad99014d5f58ee8f60267f8f76f667b7a7d6f004b3d44fd&scene=0#rd",
+          "pubDate": "Mon, 02 Mar 2026 12:30:00 +0800",
+          "pubAuthor": "新智元",
+          "data": "### \n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWtYib3LhwSiczofIrbicdNnH4dPep3ibMW12qYCzqxWcTVBorZlCEpKSk0JRL7mOa61PKnHgg7icOE919CuP0iaw6J9TX2tkdpxDvfQ/640?wx_fmt=png&from=appmsg)\n\n### \n\n---\n\n  \n**新智元报道** \n\n编辑：艾伦\n\n##### **【新智元导读】OpenAI 意外泄露 GPT-5.4！新版凭 200 万 Tokens 与「状态化 AI」实现跨会话持久记忆，并支持全分辨率视觉直读。AI 将从聊天工具向「全自动代理」进化，彻底重塑工作流并引爆底层硬件内存之战。**\n\n近日，OpenAI 的一名工程师在 Codex 的公开 GitHub 仓库中提交了一次代码拉取请求，无意间将「gpt-5.4」这个尚未公布的型号写进了版本判断条件中。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYXoFo5heoPvrxvrzq6nhxgThWsbCvmCOjSfE1IpJUdu6kjts9r7T5SX84u03j5Qpic17f2fQic8cyLHfUNaAsCrhjUoXCwJXmFjE/640?wx_fmt=png&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWmEucHwxlK7xQbxntWsmrEYsqgukZic3ibeKwibK8vGFwtFwjHiacN7Phx7rQfTXF5q3lBiba8ze0OVbtvCJxXIvW5eDLDV9PgRdGU/640?wx_fmt=png&from=appmsg)\n\n几乎在同一时间，带有「alpha-gpt-5.4」标识的公共模型端点以及下拉菜单截图在社交平台X上疯狂流传。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYUTXTPBHMFVaI3b6hk0XuURicfaorFnYmwXE72r972JnBsjxc19Wt5jNewddDB2vCyrQTcAqxnY2PX0UbP8RTUkkUesvnNo2ZUA/640?wx_fmt=png&from=appmsg)\n\n随后发生的事情极为戏剧化，这些信息仿佛触动了某种内部警报，原帖被火速删除，涉事代码也被强制推送覆盖，悄悄改成了「gpt-5.3-codex」。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWscmjIw7bj85Nuy61BfPkjyLowupica8mtiboiagtMrtqevxAotPpHsMgsGscJRUQVricvg12oXY8TicOEIDmWvjBoxedQO7gndRM4/640?wx_fmt=png&from=appmsg)\n\n这种欲盖弥彰的撤回操作，恰恰打消了外界对「占位符误用」的怀疑，让看客们对新版本提前泄露的猜测可信度更高了。\n\n种种迹象表明，OpenAI 正准备跳过 5.3 版本，酝酿一场足以重置行业格局的突袭。\n\n坊间传闻，这次代际跨越最快将在下周落地。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWQLpicBfE8SvHk5aVvozON7Gq2Te1zPFt7uDuRfJBicmzop6hNqAgIoOyictx0kTAUHOwDAqicc46uoVITM2Xy1voXIp9AE5OHMo8/640?wx_fmt=png&from=appmsg)\n\n它试图终结近期大模型领域挤牙膏式的常规更新，直接向对手甩出一张王牌。\n\n结合目前浮出水面的多方情报，这次大版本的核心杀手锏已经呼之欲出。\n\n它抛弃了在常规推理基准测试里与同行近身肉搏的路线，将主战场转移到了内存与上下文架构上。\n\n高达 200 万 Tokens 的上下文窗口配上真正的状态化 AI（Stateful AI），让模型从此摆脱了「金鱼般的记忆」。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYUNtNUdMYbBYXibw5vYgMEUAjYicBNc11PspQicfdOrP8fW1E0Ap0aj56WibibB8jExicJjN4uPeSVHmkRUIhXiblxNnXRc3dZQFlBI7Y/640?wx_fmt=png&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWSLicoZQVwK2KrxZXI7TdnZ1hN6LrMrJmBY6VIpF6goVgvSM6PUtLGR7Bz9EzTqCTlSib4W8I1PmvQj3icV0ZHb0AjNrON7xZV5I/640?wx_fmt=png&from=appmsg)\n\n它能够在不同的会话之间，完整保留你的工作流、开发环境乃至工具调用状态。\n\n打工人终于不用在每次新建对话时，像复读机一样重新交代冗长的项目背景。\n\n模型会自带这种持久的认知连续性，真正融入用户的日常开发节奏中。\n\n视觉能力的暗中大跃进同样令开发者振奋。\n\n泄露信息中明确提到了一个专门针对「gpt-5.4 及更高版本」的功能开关，该功能允许模型绕过传统的图像压缩机制，直接读取全分辨率的原始字节。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYX2ndWODeRUKUPIBJHrNJvIlk1aOicn2u2iaDq5gvibyicgn468MFowwej9gOiazwfg8icGnJ8KSlGWc1ffpX3He2dMdvqC6iagS7E3go/640?wx_fmt=png&from=appmsg)\n\n这意味着，前端工程师和设计师可以直接丢给它极其精细的 UI 设计图或复杂的工程原理图，彻底告别过去 AI 对着模糊压缩包一本正经胡说八道的体验，实现像素级的视觉分析。\n\n当 Gemini 3.1 Pro 和 Claude 4.6 还在各项跑分榜单上争夺小数点后几位的优势时，GPT-5.4 的野心在于完成从「聊天机器人」到「全自动代理员工」的身份转换。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUJiafRgcuPeoXLDsWHzwibbV53o1Z1VTFYwJ3tr4Px2TqD2JpQNjLymaA4hgO67aCwJF5MFaGYBFVHH6jwXZYFpRJHTBt52aThU/640?wx_fmt=png&from=appmsg)\n\n它能在后台高度可靠地执行多步复杂任务，把那些号称最先进的竞品衬托得像个带有对话框的高级计算器。\n\n当然，这种级别的上下文和状态保持，也直接点燃了硬件层面的「内存之战」。\n\n海量 KV 缓存的爆炸式增长，让高带宽内存和 SRAM 的调配面临极限挑战，光学互连技术的引入也从理论构想变为了现实需求。\n\nOpenAI 显然已经在底层算力架构上做好了迎接这场风暴的准备。\n\n参考资料：  \n\nhttps://x.com/nicdunz/status/2027861993055523312\n\n  \n**秒追ASI**\n\n**⭐点赞、转发、在看一键三连⭐**\n\n**点亮星标，锁定新智元极速推送！**\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb1y6B5OM79TFzpkceWtUkI6LEwv0uYicSoM5Q3I3kDNJhxWdL3tQvbOpU3Ty7icBqnDDNd4CCu4ibiaHw/640?wx_fmt=jpeg&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb14tKKLE6pVq7YVSJibxNhYCmEg58Ql8HbceG3TGfsewb8Xv49w3kzttrWd4WJiboVLRribHLK1PEZAA/640?wx_fmt=jpeg&from=appmsg)\n\n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzI3MTA0MTk1MA==&mid=2652679171&idx=2&sn=8d515fb12b4ddfaba64efb4f305712fa&chksm=f02ca9c4dc3e31bc1ade39ecf0f25ad99014d5f58ee8f60267f8f76f667b7a7d6f004b3d44fd&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/5418/dcf6XP8j0T) "
+        },
+        "pairedItem": {
+          "item": 1,
+          "input": 1
+        }
+      },
+      {
+        "json": {
+          "title": "特朗普刚下禁令，美军动用Claude空袭！军用版或已达Opus 5.5水平",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzI3MTA0MTk1MA==&mid=2652679094&idx=1&sn=5ae00e1ad31cd2a4f97b52c82decfbd0&chksm=f0892bbff42998a143bfdbe04e1b0dfb60de19920af40fd98cbd7a176302d6ad90fe1e9fe7a1&scene=0#rd",
+          "pubDate": "Mon, 02 Mar 2026 10:30:00 +0800",
+          "pubAuthor": "新智元",
+          "data": "### \n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_jpg/Rvq8Ow69CYVP2MPRM0siagRA1lG7libgBFH0xjoWYBwcUXlAoaRN8RY2iamahKgzrbib3HrricCjjTZibaWQ5yv5ibOWiadia3dqK7BZicK1Qk9e0QJJI/640?wx_fmt=jpeg&from=appmsg)\n\n### \n\n---\n\n  \n**新智元报道** \n\n编辑：桃子 好困\n\n##### **【新智元导读】AI战争正在失控！一场大规模空袭，Claude成为了幕后杀手。据爆料，美国军用Claude要领先民用两代，或达Opus 5.5级别，算力4个月翻倍。**\n\n  \nWSJ一篇独家报道，在硅谷掀起了巨震！\n\n几小时前，特朗普刚下令全面封杀Claude。\n\n几小时后，美军对伊朗发动大规模空袭——用的正是Claude。\n\n一边封杀，一边开火。这场AI战争的荒诞程度，已经超出了所有人的想象。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWV5nNUZUB5LwBDQbn1LB8dI8EmjcgQsbCG23oo7RstBVEeSuq0EibGkT0kKxO6kzTPPKch56LsEW2iaMJK5ibqxsySsoaFVenQ30/640?wx_fmt=png&from=appmsg)\n\n据爆料，美国中央司令部（CENTCOM）在情报环节中集成了Claude——\n\n它不仅被用于生成情报评估报告，还直接参与了目标识别，甚至在战斗场景模拟中，扮演了核心角色。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYUktTtSoEFickVIw5P4reicLibjTZlVBhgrEPHUMMGMbmWQhZkVx7GDJAJdJMlTFYIwjw6hCVah0bhU9UbJRShibpKekIgWv117oOE/640?wx_fmt=png&from=appmsg)\n\n[更炸裂的消息来自昨天CNBC的独家采访。](https://mp.weixin.qq.com/s?%5F%5Fbiz=MzI3MTA0MTk1MA==&mid=2652678869&idx=1&sn=be51587d9f1b0ada1a19e7bab063f310&scene=21#wechat%5Fredirect)\n\nDario Amodei亲口证实：Anthropic已经为军方打造了一款「定制版Claude」。\n\n他的原话是，Claude彻底改变了、并极大加速了军方想要实现的目标。\n\n据传，这款军用定制版要比你我手里的Opus 4.6领先一到两代——\n\n可能已经达到Opus 5，甚至Opus 5.5的水平，算力直接拉满。\n\n  \n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYVI1HkdyBrS8pbVibcS9mH9d5lqIcMploARicZicZ4a8Lg1icib0icOiaJu46z7iceWDGu6pSsTlRxspTrmrok3ficNObMrfQA4U30VoQUA/640?wx_fmt=png&from=appmsg)\n\n##   \n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**下令封杀后，美军动用Claude空袭**\n\n##   \n\n中东局势再度升级的当下，这场军事行动背后，牵扯出一场白宫与硅谷AI巨头之间的全面博弈。\n\n前脚特朗普刚发Claude禁令，美军后脚开火。\n\n谁也没想到，Claude已经成了军方的「重要武器」之一。\n\n知情人士证实，负责中东地区的美中央司令部在内，美军驻全球的多个司令部都在使用Claude AI。\n\n渗透之深，远超外界认知。\n\n但至于在这次针对中东的军事行动中，到底使用了哪些系统，中央司令部拒绝置评。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYXfwbGQjkUPiclz8CINJWqvMWAfkxHaDa5ZFUo4vZSdE9vLPdyb3Y0mVjsEbGaGyB2EF3KCvh1jHm3LB9MoG7mktibgeIAtUSTjQ/640?wx_fmt=png&from=appmsg)\n\n**![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb351381bTy5MO2IN89mV41M88GEiaCCibDxJoaQjYV6HfRtafnmEmfM3R1p0tmkHgBOVuXBD6UJKpsQ/640?wx_fmt=png&from=appmsg)**\n\n**6个月，才能「戒断」**\n\n###   \n\nAnthropic为了「原则」而跟五角大楼彻底撕破脸这事儿，已经人尽皆知。\n\n特朗普下了封禁令，战争部长Pete Hegseth更狠——直接把Anthropic定性为安全威胁，列入「供应链风险」。\n\n但即便如此，军方照样在用Claude跑情报评估、识别目标、模拟战斗场景。\n\n面对「违令」质疑，白宫回应称：想让Claude从军事系统中彻底「退役」，至少要6个月。\n\n目前，战争部已经签了协议，准备在机密环境下转投OpenAI和马斯克旗下的xAI。\n\n但「无痛换血」谈何容易。\n\n一方面，Claude已经深度接入Palantir等合作伙伴的数据挖掘架构，替换过程牵一发而动全身。\n\n另一方面，AI专家也指出，部队适应新模型、重构整套作战流程，少说也得好几个月。\n\n拔掉Claude，远比想象中困难。\n\n##   \n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**定制版Claude**\n\n**或已达「Opus 5.5」水平**\n\n##   \n\n昨天CNBC的采访里，Dario Amodei明显很疲惫，话语间全是无奈。\n\n他揭开了一个让科技界震动的秘密：Anthropic已经为美国军方定制了专属Claude模型。\n\n而这，仅仅是Anthropic目前部署的极少部分用例。\n\n他进一步透露，这个定制模型直接部署在物理隔离的「机密云」（classified cloud）上。\n\n它不用跟几亿普通用户抢算力，100%的资源都能分配给军方做推理。\n\nAmodei还特别强调了一句：「投入到这些模型上的计算量，每四个月就翻一倍」。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_gif/Rvq8Ow69CYUHPAuw5WyRCNUeWE6yCUuoncLmlDUd8icBGROlDRNAYrMhncrTSJLhVf8QYcYmJfWxrXD4koFBYicaY1TmicpQpI4Y3MWzDmQkPI/640?wx_fmt=gif&from=appmsg)\n\n更令人细思极恐的是，美军用的Claude，要比普通人用的强上一到两代！\n\n当然，这其实也算是一种行业常识了：硅谷巨头们手里的模型，永远比面向公众发布的版本领先至少一代。\n\n在Reddit上，开启这一话题的版主拿OpenAI举例——\n\n2025年7月公布的IMO金牌模型，以及2026年2月的研究级求解器，至今都没有对公众开放。\n\n  \n他直接喊话：「别再拿你手里那个普通Claude，去套五角大楼跟Anthropic之间的纠纷了。」\n\n军方几乎可以确定，正在运行一个领先公开版本好几代的定制模型——算力拉满，训练数据里全是机密和敏感信息。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYXtAOTppRRiasm9tDNnZoib535ENIR7O6MZXb3Nib5r1IhibQyiblH3Ycj3v2MZUofP1d81e5Sic9lOHkHoKYG8YlHrU2lUaXjiaXZa30/640?wx_fmt=png&from=appmsg)\n\n从美国政府对Anthropic动用的罕见手段就能看出来，军用版Claude的能力，早已超出了「对话框」的范畴。\n\n结合Claude在上一次军事行动中发挥的作用，可以推测这款定制模型至少具备以下能力。\n\n* **自主战略推理：**独立分析复杂地缘政治局势，以超越人类的速度进行兵棋推演，从海量机密情报流中找出常人难以察觉的规律。\n* **实时信息综合：**跨海量机密数据集进行实时分析。这种工作量放在以前，需要整个分析师团队花上好几周才能完成。\n* **深度思维链推理：**其推理过程比普通消费者能接触到的长好几个数量级。\n\n由此，Reddit版主推测，五角大楼使用的Claude，可能就是Opus 5，甚至是Opus 5.5的定制版。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUD1eficRGX48nyn1Nw4B4bicib0ohKNbcrueOkEeAQOiadMhGs9mracN5IdfNoAoibbibETLp3XGiaeYZRvKZicx7SgWAs9tTJnctxib2I/640?wx_fmt=png&from=appmsg)\n\n当然，也有Reddit网友持不同看法，认为军方可能只是针对特定用例做了微调。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYVgr8jqs6BNPxV8oKFH1QLaaVIQiagR1GicwZYPeXoNJmF5wmvfcHb0BnBQCMw2yb1nicAdRyia670ztfyr3gvTIY6v729KF5QCvZM/640?wx_fmt=png&from=appmsg)\n\n还有人对此感到困惑，Anthropic明明拒绝了五角大楼，怎么又「参军」了？\n\n实际上，Anthropic拒绝的从来不是合作本身。那笔2亿美元的大单，谁不想要？关键在于，有些底线碰不得。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYVhVpibNQRFMRtQ5M5vUiack6QuGsWRsF5ajLkFM1zPiaicVRggaibAmkiauabgFaicnh36pYQZF87P2kvjtk8yITa5XBcjiawYUrwBlPA/640?wx_fmt=png&from=appmsg)\n\n##   \n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**Anthropic与五角大楼的「杀手机器人」之争**\n\n##   \n\n《大西洋月刊》的一期报道，揭开了Anthropic和美国政府合作谈判中一些不为人知的内幕。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWq9KG2BqyAwgDF2b4HhvBoxIjcPSXgHVoODBR6AbE4Jy71b4Ln9LvNric77xjV7BAcgqBlL7HpeuOpqgxPnRfjDYdSN0oNcw8E/640?wx_fmt=png&from=appmsg)\n\n周五上午，曾一度出现过转机。\n\n五角大楼表示愿意删掉合同条款中那些模糊的「文字游戏」，Anthropic团队稍微松了口气。\n\n但下午，又一颗雷炸了。\n\n他们得知五角大楼依然想用Claude来分析大规模搜集来的美国民众数据——\n\n你跟Claude聊了什么、Google搜索记录、GPS定位轨迹、信用卡刷卡流水，全都能跟个人生活中的其他隐私细节交叉比对。\n\n  \nAnthropic高管直接摊牌：这完全踩到了红线。\n\n谈判，就此崩盘。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWdOblU2WQR3RhpBMuKe5W3zkCeickh5ticU6d63E2GjWvpzVE43gsUpjzeADwhlrOriaeJsmwbob52K2vNPRQhY5JzOvR6zl70Es/640?wx_fmt=png&from=appmsg)\n\n一位Anthropic员工还透露了关于「自主武器」分歧的更多内幕。\n\n所谓自主武器，就是不需要人类最后拍板，机器就能自动锁定并攻击目标的系统。\n\n美国军方在这条路上已经走了好些年，光是2026财年就砸了134亿美元预算。\n\n从单兵无人机到海空两用的无人机蜂群，可以说是应有尽有。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWBLVWuVwPFspxh0pexVicAVojvTFteY8oP2VzN8T6TCPSHOB5y1HKjW8pGhI3cvHOFNctA7fRZlUZhJkRU8oAjXLXpuod5sXmM/640?wx_fmt=png&from=appmsg)\n\n有意思的是，Anthropic其实主动提出过要跟五角大楼合作，帮忙提高这些系统的可靠性。\n\n逻辑跟自动驾驶一样，在某些场景下，机器可能比人类老司机更安全。也许有一天，「杀手无人机」的精准度也会超越人类，甚至能降低误伤平民的概率。\n\n但就目前来说，Anthropic高管们一致认为，自家的AI还没达到那个及格线。\n\n五角大楼也想过折中方案——把Claude限制在「云端」，不直接部署在武器末端，以此规避责任。\n\nAnthropic一眼就看穿了这层文字陷阱：在现代战争架构中，云端中心跟战场无人机通过网状网络紧密相连。\n\n哪怕模型运行在弗吉尼亚州的服务器上，只要它在实时参与杀戮决策，所谓的「云端隔离」在伦理上就毫无意义。\n\n他们真正担心的是，把Claude放进武器里，可能导致机器一顿乱射、打得不准，甚至危及平民或美军自己人的安全。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYW4zObDibUicCgLbHNPFQf500ak0GF2UcmO00IflTwXHsYtL4W7WlVJmnolfzZpuwRJxYdBMz6rnpY9eZxP5t8VR1NgLOmUTmOWg/640?wx_fmt=png&from=appmsg)\n\n如今，AI的进化速度正以「月」为单位翻倍，人类制定的法律与禁令在瞬息万变的战场面前，显得苍白无力。\n\n当Claude化身为战争机器的「大脑」，硅谷的技术理想主义已然崩塌。\n\nAI战争的下半场，或许才刚刚开始。\n\n参考资料：  \n\nhttps://www.wsj.com/livecoverage/iran-strikes-2026/card/u-s-strikes-in-middle-east-use-anthropic-hours-after-trump-ban-ozNO0iClZpfpL7K7ElJ2?mod=mhp \n\nhttps://x.com/KobeissiLetter/status/2027958511334723716?s=20 \n\nhttps://www.reddit.com/r/singularity/comments/1rhqu1m/anthropics\\_custom\\_claude\\_model\\_for\\_the\\_pentagon/ \n\n  \n**秒追ASI**\n\n**⭐点赞、转发、在看一键三连⭐**\n\n**点亮星标，锁定新智元极速推送！**\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb1y6B5OM79TFzpkceWtUkI6LEwv0uYicSoM5Q3I3kDNJhxWdL3tQvbOpU3Ty7icBqnDDNd4CCu4ibiaHw/640?wx_fmt=jpeg&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb14tKKLE6pVq7YVSJibxNhYCmEg58Ql8HbceG3TGfsewb8Xv49w3kzttrWd4WJiboVLRribHLK1PEZAA/640?wx_fmt=jpeg&from=appmsg)\n\n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzI3MTA0MTk1MA==&mid=2652679094&idx=1&sn=5ae00e1ad31cd2a4f97b52c82decfbd0&chksm=f0892bbff42998a143bfdbe04e1b0dfb60de19920af40fd98cbd7a176302d6ad90fe1e9fe7a1&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/5418/ujL2RTjTCY) "
+        },
+        "pairedItem": {
+          "item": 2,
+          "input": 1
+        }
+      },
+      {
+        "json": {
+          "title": "全球网友掀起OpenAI抵制潮！Claude被封背后上亿政治献金惹众怒",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzI3MTA0MTk1MA==&mid=2652678974&idx=1&sn=63a1bbe9203d92433ac7de60062a9e80&chksm=f0cb38abac100f0b3773bec7d1c4787781e8e357e0858e8e7f82244cde9a21e52c4dc1a67b96&scene=0#rd",
+          "pubDate": "Sun, 01 Mar 2026 19:33:00 +0800",
+          "pubAuthor": "新智元",
+          "data": "### \n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYU5ZMxBvQKdHicPjGytENGgaEhnq8f4JgjCLYJywkZmibsWcpFuo0RpX9G6Y06FS8asp2XKAYunZOcCGUQHuWyXEicwM3of8ucib5Q/640?wx_fmt=png&from=appmsg)\n\n### \n\n---\n\n  \n**新智元报道** \n\n编辑：艾伦\n\n##### **【新智元导读】美国战争部刚刚拉黑了 Anthropic，转头 OpenAI 就趁虚而入了！OpenAI 设立了同样的安全红线，仅要求云端部署模型，就抢到了 Anthropic 的订单。联想到上个月 OpenAI 总裁为特朗普团队捐 2500 万美元（约合 1.7 亿元人民币）成为其最大捐赠者之一的消息，有网友质疑这场封杀就是 OpenAI 在背后用政治献金捣鬼。全球网友的怒火被点燃，纷纷呼吁卸载 ChatGPT 转向订阅 Claude，目前 Claude 冲至 App Store 榜一。**\n\n美国战争部刚刚拉黑了坚守 AI 安全红线坚不退让的 Anthropic，转头却将巨额军方大单双手奉给了 OpenAI。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYXZQ2iaOias15unIdEhx1U00UXqq6PDC3dw95IIGoQIxL16z5MhQdMvTzX3AZySsIu5Xic47YfXBFibtpZPM2CdwDibsTTeHNsthrgI/640?wx_fmt=png&from=appmsg)\n\n更令人愤慨的是，OpenAI 明明设立了完全相同的安全红线，仅仅通过强调「云端部署」来保障安全，就堂而皇之地抢到了美国战争部的订单。\n\n这种肆无忌惮的双标行为彻底点燃了全球民众的怒火。\n\n结合上个月 OpenAI 总裁 Greg Brockman 为特朗普豪掷 2500 万美元政治献金、成为其最大捐赠者之一的爆炸性新闻，这场权力交接背后的政治利益输送已是昭然若揭。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUicicoicFXeXu9glEyjnGqsXYgWrgrfKRzoW3ic4j9hmhozFVbqcKYdM7r6Dp78o5uBuvLsW6iaIHeh2MgqvvWjaLOTian0uVLZbnXs/640?wx_fmt=png&from=appmsg)\n\n此前，ChatGPT 就因被美国移民与海关执法局用于暴力执法驱逐非法移民而遭到广泛抵制，如今这股愤怒的烈焰愈演愈烈。\n\n全网用户在 X 平台上纷纷号召取消 ChatGPT 订阅并卸载该应用，同时呼吁全员订阅 Claude。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUJeGCefiaY6GOBChttUKVgdxibgU2MNsID3h5kdtF44JHtbPntn2LlCV89ic1kWECBcyCIXKxo3OAQZ3w7GNdaDemAEecOkLpIAk/640?wx_fmt=png&from=appmsg)\n\n这股排山倒海的民意已经将 Claude 直接推上了 App Store 排行榜的第一名。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**坚守底线的代价**\n\n**Anthropic 的孤勇与白宫的雷霆封杀**\n\nAnthropic 因为拒绝在 AI 军事化应用上妥协，付出了极其高昂的商业与政治代价。\n\n长久以来，这家由多位前 OpenAI 核心成员因担忧 AI 安全问题而出走创立的公司，一直以行业内的道德标杆自居。\n\n他们在与战争部的拉锯战中，面对长达数周的施压，依然坚守着不可逾越的底线，绝对禁止将 AI 用于国内的大规模监控，并绝对禁止将其整合进致命性自主武器系统中。\n\nAnthropic CEO Dario Amodei 在周四晚间公开拒绝了战争部要求 AI 模型必须可用于「所有合法目的」的宽泛条款。\n\n这种坚守在华盛顿政客眼中俨然成了一种无法容忍的政治挑衅。\n\n特朗普总统在 Truth Social 账号上发表公开声明，以极其严厉的措辞宣布所有联邦机构立刻停用 Anthropic 技术。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWhaYQDZvdibrlAXEdQlC5MItuj0sN8m5yQdEUX4ksasF3ribNlxrPaVOXoscDPwp4wjTXEmM53NiaGpocvApcxobha2aP46xfCOg/640?wx_fmt=png&from=appmsg)\n\n声明的措辞极具攻击性，声称美利坚合众国绝不容许一家激进左翼、激进觉醒型企业来左右伟大军队的战斗与战争胜利方式。\n\n总统敦促已经使用 Anthropic 技术的战争部在 6 个月内逐渐淘汰其产品，并威胁动用总统的全部权力迫使他们承担严重的民事和刑事责任。\n\n战争部部长 Pete Hegseth 更是火上浇油，不仅取消了去年 6 月签订的价值 2 亿美元大单，更以冷战时期的紧急权力相威胁，将 Anthropic 列为通常只针对外国敌对势力的「供应链风险」。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYUEgKRoEhFIfc4uUgM7ldv2Bq2QRyIgCzc7Tbxn0JhkKGiaJCdfSxU80aiayHt04y2gSscrRiatgHv7D6a5rEC6p8WZPRiampcs7CM/640?wx_fmt=png&from=appmsg)\n\n这场风暴中，主管研究与工程的战争部副部长 Emil Michael 等高官也在 X 平台上发出多篇檄文，讨伐 Dario Amodei，指责他有上帝情结且试图凌驾于体制之上。\n\n这位官员直白地警告，一家盈利的科技公司休想用自己的价值观去左右美国军方的决策。\n\n面对种种施压，Anthropic 选择硬刚到底，Dario Amodei 在最新采访中直言：能够不同意政府的决定是这个国家最核心的价值观。\n\n他们在 2 亿美元与人类安全之间，毫不犹豫地选择了后者。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**惊天双标与「云端护栏」**\n\n**OpenAI 的实用主义伪装**\n\n面对相同的红线，战争部对 OpenAI 展现出了令人咋舌的宽容与赤裸裸的双标。\n\n就在 Anthropic 被战争部扫地出门的几个小时后，OpenAI 却以几乎完全相同的条件，完美接盘了这片巨大的商业真空。\n\nSam Altman 在内部备忘录和全员大会上明确表示，OpenAI 同样不赞成将 ChatGPT 用于大规模监控和自主武器。\n\n为了让这份承诺看起来顺理成章，他们巧妙地利用了「云端」与「边缘环境」的区隔来设置护栏。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYVcEKsf9kBdZ2PyzMy6lenX5TJNVvq0HKCtFKU3w7XBJr0hUtEbul7kEBAibZR7yCRwWOvkfsY41Mb1r29EuXibLjRoJqzTghuS8/640?wx_fmt=png&from=appmsg)\n\nOpenAI 的这套技术辩护词堪称极其高明的文字游戏。\n\n他们承诺将模型限制在云端，宣称这能在物理层面增加将 AI 用于前线作战无人机等边缘设备的难度，从而在不激怒军方的前提下，实现了所谓技术上的风险隔离。\n\n政府甚至大开绿灯，允许 OpenAI 构建自己的「安全栈」，并保留对模型部署地点及版本的控制权。\n\nOpenAI 还顺水推舟地提出派遣拥有安全许可的专门人员与政府部门合作，以此作为额外的人工保障。\n\n相同的红线，Anthropic 得到的是总统一纸禁令与全面封杀，OpenAI 却拿到了一张价值连城的政府通行证。\n\n就在这两天，OpenAI 更是高调宣布完成了高达 1100 亿美元的新一轮融资，投前估值飙升至 7300 亿美元。\n\n投资方阵容堪称豪华，涵盖软银的 300 亿美元、英伟达的 300 亿美元以及亚马逊的 500 亿美元。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWACs5oiaydqFRFTfXVC9H6oohJTtmc6uHWJI6rjInPVULfriawNlnwUUZFicUuEVtvazyQbqfvtZOT8SqpJDmKWiatlVcbBqM6N38/640?wx_fmt=png&from=appmsg)\n\nhttps://openai.com/zh-Hans-CN/index/scaling-ai-for-everyone/\n\n通过与亚马逊签署的多年期战略合作协议，OpenAI 一举解决了此前无法进入政府常用机密云环境的障碍。\n\n资本与权力的狂欢中，OpenAI 凭借一纸「云端声明」赚得盆满钵满。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**2500 万美元的敲门砖**\n\n**政商旋转门背后的金钱交易**\n\n探讨 OpenAI 为何能奇迹般地避开本届政府的政治雷区，Greg Brockman 那笔巨额政治献金是根本无法绕开的隐秘核心。\n\n一直以技术领袖形象示人的 OpenAI 总裁兼联合创始人 Greg Brockman，在过去一年里突然化身特朗普最大的金主之一。\n\n他与妻子向支持特朗普的超级政治行动委员会 MAGA Inc. 豪掷了 2500 万美元。\n\n这仅仅是个开始，这对夫妇还向一个名为 Leading the Future 的两党 AI 超级政治行动委员会捐赠了 2500 万美元，并承诺在 2026 年再追加 2500 万美元。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWMFLtXLModFdiaMtNKXA5EicWX50oKicBNCGdnkD6XfQTiapDkwzo2awTWnKnC7r5U0ZP9xGtiaPdIN5Ue7X60SFYiauLrhtDFOibt6I/640?wx_fmt=png&from=appmsg)\n\nhttps://www.wired.com/story/openai-president-greg-brockman-political-donations-trump-humanity/\n\n这笔高达数千万美元的惊人财富转移，在硅谷和华盛顿之间搭建了一座极其坚固的隐形桥梁。\n\nBrockman 在接受采访时，将这种行为美化为践行 OpenAI 的创始使命，甚至将其包装为支持「人类之队」的政治投资。\n\n这种所谓的投资带来了立竿见影的现实回报。\n\n在特朗普大举推进 AI 发展的背景下，OpenAI 不仅顺利拿下了军方大单，还享受着政府承诺简化数据中心许可审批流程的政策红利。\n\n当战争部的高官们看着 Anthropic 时，他们只觉得这是一个执拗的、意识形态先行的眼中钉。\n\n当他们看向 OpenAI 时，眼前的画面截然不同，他们看到了一家拥有领先技术的供应商，外加一个懂得利益输送、愿意遵守权力游戏规则的听话帮手。\n\n负责 OpenAI 国家安全政策的 Sasha Baker 以及负责政府合作事务的 Katrina Mulligan，在这层金钱铺就的信任网络中可谓如鱼得水。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYVdib7BvLgVvY2lD1PNX3TvjnB4QuPk1uPQewKypjSQWgXuRwu5QsJY2yMvSNMNoV2YbnAwialohfpwD4FYiaCPNSSFULicFdloBD8/640?wx_fmt=png&from=appmsg)\n\nSasha Baker\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUbkOTy2NHvBcibtIVYxdyTfpXZ5w8rmx7K1K6Mibm4ywkicpwaiakMKdyxAZQ1W8PY4IzRafIbUnxu845xHGUEU74efN4uSA3yyvk/640?wx_fmt=png&from=appmsg)\n\nKatrina Mulligan\n\n这种用金钱换取信任、用技术名词包装政治妥协的做法，彻底撕下了 OpenAI「造福全人类」的非营利伪装。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**意识形态碰撞与马斯克的搅局**\n\n**硅谷空前大分裂**\n\n这场关乎 AI 未来命运的酣战，同时也是一场深刻的意识形态大碰撞。\n\n首富马斯克也在这场混战中强势介入。\n\n他转发了战争部长的推文，并直接评论了一句火药味十足的话，直指Anthropic讨厌西方文明。\n\n这句话迅速在 X 平台上斩获数万点赞和转发，将气氛推向了高潮。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYVH8A1ekWM97TXPUAlwkzshdg19iboqAWBK8G5eoMaMOMCgXf2QHcEzrYXB7wW3tic5wZqMFbo4ZU5vv6sOfWu7EAiccZsibrRJicqA/640?wx_fmt=png&from=appmsg)\n\n马斯克揪住的辫子，在于 Anthropic 旧版「Claude 宪法」中的一条指导原则，该原则要求 AI 在回答问题时优先选择最不容易被非西方文化传统认为有害或冒犯的回答。\n\n这被战争部长和保守派视为 Anthropic 在价值取向上存在严重偏见的铁证。\n\n马斯克的煽风点火加剧了阵营的撕裂，硅谷却一反常态地在底层员工中形成了空前一致的团结。\n\nOpenAI 和谷歌的数百名员工纷纷站出来力挺 Anthropic，甚至签署了名为「我们绝不会分裂」的联名公开信，连久未露面的前 OpenAI 首席科学家 Ilya 都现身表达支持。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWUSetUc2MGLTMXELYGib4E1ibEibjInJNWlic5zAtib5DuE1bCmn09svcLoNjAYwUic5caHSKf7rGqIjcjUiccfGgnyiaZabicMz2wft4g/640?wx_fmt=png&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYUR08x46shRZT80OpA7nQwXk0QOwZgL8PKfCMxBF6JBpjT1RzojLSticmicic045qG17t0RzvA9icYHwh5ia4QvFyJnFf3AmZS8IyEc/640?wx_fmt=png&from=appmsg)\n\n员工们在信中敏锐地指出，战争部试图用恐惧分化各家公司，这种策略只有在大家互不通气时才会奏效。\n\n他们希望通过联名建立共识，共同抵御战争部的施压。\n\n外部炮火连天之际，OpenAI 内部的价值观撕裂也在急剧恶化。\n\n近期由美国移民与海关执法局人员引发的 Renee Nicole Good 和 Alex Pretti 枪击事件，将这种内部矛盾彻底引爆。\n\n当 Anthropic 和谷歌 DeepMind 的高管公开强烈谴责这些暴力事件时，OpenAI 高层却显得讳莫如深。\n\nSam Altman 仅仅在内部 Slack 频道中谨慎地表示事态有些过火，同时还不忘补充自己受到总统回应的鼓舞。\n\n现实利益与道德理想的碰撞，在 OpenAI 内部展现得淋漓尽致。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**全网抵制风暴席卷 QuitGPT 运动**\n\n**将 Claude 推上神坛**\n\nOpenAI 的虚伪做派和对暴力的冷漠，正在引发一场史无前例的信任危机与市场反噬。\n\n高管真金白银的政治站队彻底激怒了公众，在外部引发了名为 QuitGPT 的浩大抗议运动。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYVFMIjUjxFNU557CwyVjpE1ia06d4b5LsDhrdtjWAalv9HkONnZGRcOOqncSOLQmj3Ob7icOe2ibstOGrcj7a1skEMlukdK4HwBX8/640?wx_fmt=png&from=appmsg)\n\n网友们直言不讳地指出，支持 OpenAI 就等于变相支持无底线的暴力执法和不受约束的大规模监控。\n\nOpenAI 引以为傲的庞大用户基数此刻成为了他们最大的软肋。\n\n根据 OpenAI 官方公布的数据，ChatGPT 的周活跃用户数已突破9亿，个人订阅用户数超过 5000 万，更有超过 900 万付费企业用户依赖其开展工作，Codex 的周活用户也达到了 160 万。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYU4AkibK7R8or6hg6tGVKo2KNo7f55OwQJ5cS35tcsRmdKHthByeEfB7l8cmwQZsb64amWtiaaCX31LoyxsSwlGFkEk3JLPicD044/640?wx_fmt=png&from=appmsg)\n\nhttps://openai.com/zh-Hans-CN/index/scaling-ai-for-everyone/\n\n广大用户在觉醒后意识到，他们支付的订阅费，正通过高管的政治献金，源源不断地输送给支持暴力执法和军工复合体的政客。\n\n这极大地加速了卸载狂潮的蔓延。\n\n全网用户已经开始用脚投票。\n\n在 X 和 Reddit 等平台上，网民们纷纷发帖号召全面抵制 ChatGPT。\n\n超过 70 万人参与签署了抵制协议，社交网络上充斥着卸载 ChatGPT 截图和声讨 OpenAI 的帖子。\n\n在这股强大的自发性民意洪流推动下，大众纷纷转投守住底线的 Claude 怀抱。\n\n短短几天内，Claude 的下载量呈爆炸式增长，直接冲上了 App Store 免费榜单的第一名。\n\n群众的眼睛是雪亮的，用脚投票是他们对科技巨头作恶与政治逢迎的最强力回击。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**尾声**\n\nOpenAI 正在经历一场深刻的蜕变，从一家在非营利光环下诞生的技术实验室，彻底沦为一个深谙地缘政治与权力寻租的巨型商业帝国。\n\n在这个资本与强权交织的时代，技术的优劣早已退居二线，真正起决定作用的是谁更懂得华盛顿的潜规则。\n\n代码的黑盒最终向权力敞开了大门，技术也许能精确计算出改变世界的概率，却永远无法测算出人性与利益交织的深渊。\n\n参考资料：  \n\nhttps://openai.com/index/our-agreement-with-the-department-of-war/\n\n  \n**秒追ASI**\n\n**⭐点赞、转发、在看一键三连⭐**\n\n**点亮星标，锁定新智元极速推送！**\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb1y6B5OM79TFzpkceWtUkI6LEwv0uYicSoM5Q3I3kDNJhxWdL3tQvbOpU3Ty7icBqnDDNd4CCu4ibiaHw/640?wx_fmt=jpeg&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb14tKKLE6pVq7YVSJibxNhYCmEg58Ql8HbceG3TGfsewb8Xv49w3kzttrWd4WJiboVLRribHLK1PEZAA/640?wx_fmt=jpeg&from=appmsg)\n\n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzI3MTA0MTk1MA==&mid=2652678974&idx=1&sn=63a1bbe9203d92433ac7de60062a9e80&chksm=f0cb38abac100f0b3773bec7d1c4787781e8e357e0858e8e7f82244cde9a21e52c4dc1a67b96&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/5418/7FkEsN6yDu) "
+        },
+        "pairedItem": {
+          "item": 3,
+          "input": 1
+        }
+      },
+      {
+        "json": {
+          "title": "DeepSeek V4下周登场，美股再次颤抖！「跳过」英伟达，便宜50倍",
+          "link": "http://mp.weixin.qq.com/s?__biz=MzI3MTA0MTk1MA==&mid=2652678924&idx=1&sn=3e83fce4a8ee7cdd79c4efa4395d3e46&chksm=f0b771172a7b77edd585eec231f14738cd2afc201d26073149d233dc1b66efb3f9f32a3785e5&scene=0#rd",
+          "pubDate": "Sun, 01 Mar 2026 12:30:00 +0800",
+          "pubAuthor": "新智元",
+          "data": "### \n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYXpMJlkHKtzXKia5myOGAianPtuG3dRBLvGibUOUddrG0WmsWW3mQJobWKQ5Ev0SiaObOoicAibemX4OibZkTaXp6rUdQ2YMiaCboYSgMc/640?wx_fmt=png&from=appmsg)\n\n### \n\n---\n\n  \n**新智元报道** \n\n编辑：犀牛\n\n##### **【新智元导读】DeepSeek V4下周登场：原生多模态，绕过英伟达，针对国产芯片深度优化。华尔街最怕的那条逻辑可能又要重演：算力霸权松动，美股先颤抖。**\n\n  \n朋友们，见证历史的时刻又要到了！\n\n《金融时报》报道，**DeepSeek V4，下周正式登场！**\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUYIpVcs9871zG4FJNsngExCfN66NgqfFTvzKx2ZlYzMOI9CJW0LVDnN3gfibo1FCdiabkqB5mBIepDGXmtBDtibpdpxLvX0PuDCU/640?wx_fmt=png&from=appmsg)\n\n距离上一次DeepSeek发布重大模型R1，已经过去了整整一年多。\n\n这一年里，AI行业风起云涌，OpenAI连推数代GPT，Anthropic的Claude杀入顶级阵营，谷歌Gemini疯狂迭代。\n\n整个硅谷都在用数百亿美元甚至数千亿美元疯狂「烧钱」。\n\n而DeepSeek呢？\n\n它安安静静地待在杭州，没有发布会，不路演，不炒作。\n\n只做一件事：**磨刀。**\n\n预计下周发布的V4将是一款支持图片、视频和文本生成的**原生多模态大模型**。\n\n更炸裂的是，V4并没有选择跟英伟达做优化适配，而是优先与国产芯片厂商合作，针对国产AI芯片进行了深度调优。\n\n这意味着，DeepSeek V4将不只是一次模型升级，也是一次底层架构的战略转向。\n\n是中国AI从「用别人的芯片跑自己的模型」走向「用自己的芯片跑自己的模型」的历史性一步。\n\nDeepSeek选择国内重磅会议前夕发布V4，无疑发出了一个信号：**中国** **AI** **，不只是在追赶，还在定义新的游戏规则。**\n\n网友称，「V4 将对 OpenAI 和 Google 形成巨大压力。中国没有放缓，而是在加速。」\n\n「人工智能竞赛又提升了一个档次。」\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYVyyfu1ZCJJDaZrDu4F6jS0sSrtBZdHuJd3hl8EvhCmnvVf00DVliagjU5Yn04Qjyib3A10H3BuL9B8hjyiazOHzlJOIhlofqEEibY/640?wx_fmt=png&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWOKwWyC5rZArU8mDsCTyyhibbZSib7UvPx7JeEmScI6icVvjR96vEvbjlfo6laLTMILWM4AvRFUiazVao5v0FFRCqd0zmiahvUFoYU/640?wx_fmt=png&from=appmsg)\n\n有网友爆料，DeepSeek V4的API成本将比对手便宜50多倍。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWcXewJZpJ8Wpiasl6Ikow45fqb7rwexAIqjHMicaycFDiafq4ib4pWHRNSOI0B13AAHRSSjibqRuszKvNBpUyrqzeMlxDB8oqMxsuI/640?wx_fmt=png&from=appmsg)\n\n更有网友豪言，美股已经瑟瑟发抖。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYVTwFX46MoUM4ibQNXqJmlLLUSKd9oUOWTVqOst3kMa6S3ZEMTWfZBbPBPG4QV9Eg8EUd0PlcIPXGy3EmAoD3ibFV4QQxjKP29SE/640?wx_fmt=png&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYX5PaB1yM6WROmTI0OpTU8WrM0MddhaicWicfB0A2Dvpg72EDNaXR29GSWZEG6TPFaBzfZbQVofvkjXGGrAKhZW9pN9NZaiaicgKqU/640?wx_fmt=png&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWjgbCYmEgxgicYb2pHMtSzFnsVrynReKiaw8T21mvZaiaGOhyiciaicYtj8ibruGVH4OuwGKZWT8NTGd6MHX3B8lkOnibYEwXvuSZtdRg/640?wx_fmt=png&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**V4强在哪？**\n\n第一个关键词：**多模态。**\n\n过去的DeepSeek模型主要是「文字选手」——写代码一流，做推理一绝，但图像和视频能力一直是短板。\n\nV4彻底补齐了这块拼图。\n\n据目前泄露的信息，V4是一个原生多模态模型，能够同时理解和生成图片、视频和文本。\n\n而且，V4 Lite已经在至少一家推理服务商处进行内测，据称拥有高达100万token的上下文窗口，表现远超网页版和应用版模型。\n\n目前已经在外网疯传的一张对比图显示，DeepSeek V4 Lite（代号「Sealion-lite」）在不开启思考模式的情况下，生成的SVG图像质量已经明显超越了当前的DeepSeek V3.2思考模型。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYWM8kINVJPbtLf5StSVsCPaDPMjBF6vpW4bTwbcibd9zSGTNhmicJPJcW2R7yYtRWdn3ZQCP26RicS9Ckl6xeqcCcHCVWT1IJYbLg/640?wx_fmt=png&from=appmsg)\n\n有大V发帖称，V4的编码性能甚至比当前的GPT和Claude更强。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYVbxwiaTUqLhYlZ441ib6d3y7iaz6TqC189NLe6iapLjJVk2aYRGPFtm2W5mW12p3GJLTHRpsoWRpPmsU502vvohG9siblIJnYH1CDw/640?wx_fmt=png&from=appmsg)\n\n第二个关键词：**国产芯片适配。**\n\n这是V4最具战略意义的突破。\n\n据路透社和《金融时报》报道，DeepSeek这次绕开了英伟达，没有向这家美国芯片巨头提供V4的早期接入权限。\n\n这打破了AI行业长期以来的惯例——过去，任何一个顶级大模型发布前，都会先跟英伟达做性能优化。\n\n这一次，DeepSeek选择了「反向操作」。\n\nDeepSeek用V4告诉全世界：**我们不挑芯片，也能跑出世界一流的模型。**\n\n当然，客观地说，英伟达在训练阶段的芯片上依然占据主导地位，尤其是在计算密集型的预训练环节。\n\n但在推理阶段，V4可能已经实现了国产芯片的全面适配。\n\n推理环节是大模型商业化落地最核心的一环，这一步的突破意义不可估量。\n\n第三个关键词：**开源。**\n\n据知情人士透露，DeepSeek将在V4发布时同步放出一份简短的技术说明，并在大约一个月后发布一份更全面的技术报告。\n\n这延续了DeepSeek一贯的「开放精神」。\n\n去年R1发布时附带的那份详尽技术报告，曾让全球AI研究者受益匪浅，被视为推理模型领域最重要的开源贡献之一。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**回顾R1**\n\n**那一天，硅谷真的慌了**\n\n要理解V4的分量，必须先回看去年DeepSeek R1发布时的那场「地震」。\n\n2025年1月20日，DeepSeek悄然上线了R1推理模型。\n\n没有发布会，没有媒体吹风会，没有CEO站在台上挥手致意——就是简简单单地把模型放了出来，附带一份技术报告。\n\n然后，全世界炸了。\n\nR1在多项基准测试上达到了与OpenAI最强模型o1相当甚至超越的水平，而DeepSeek声称其训练成本仅为约560万美元——这个数字不到GPT-4训练成本的十分之一。\n\n更要命的是，R1是开源的！\n\n2025年1月27日——这是一个将被载入AI史册的日子，DeepSeek的手机App超越ChatGPT，成为苹果App Store下载量第一的免费应用。\n\n同一天，英伟达股价暴跌近17%，单日市值蒸发约5890亿美元，创下美国股市单家公司历史最大单日跌幅纪录。\n\n博通下跌超过17%，微软下跌2.1%，整个纳斯达克血流成河。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYWIkrh5ia9mfeZFrxjS0tenlae7micwDj2fyEVO2jFRibnqjzYOfjrD3QsW2SRJSzDnMDs8IFIZSctFPzYzwiaMBlrDXsEuUG2peibU/640?wx_fmt=png&from=appmsg)\n\n知名风投家马克·安德森称DeepSeek为「我见过的最令人惊叹和印象深刻的突破之一」。\n\n多位美国科技界人士将其比作「斯普特尼克时刻」——1957年苏联先于美国将卫星送入太空的那一刻，象征着中国AI实力的强势崛起。\n\n而华尔街投资人最恐惧的问题浮出水面：如果一家中国公司用十分之一的成本就能做出同等水平的模型，那美国科技巨头每年砸下的数百亿美元基础设施投资，还值得吗？\n\n英伟达的高端GPU还会有那么大的需求吗？\n\n**![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb351381bTy5MO2IN89mV41M88GEiaCCibDxJoaQjYV6HfRtafnmEmfM3R1p0tmkHgBOVuXBD6UJKpsQ/640?wx_fmt=png&from=appmsg)**\n\n**蛰伏一年，DeepSeek都干了什么？**\n\nR1之后，DeepSeek进入了长达一年多的「静默模式」。\n\n没有新的旗舰模型，只有渐进式更新。\n\n但这并不意味着他们无所作为——恰恰相反，DeepSeek一直在为V4铺路。\n\n来看看这份更新时间线：\n\n* **2025年3月：**DeepSeek-V3-0324发布。这是V3的一次重要升级，通过吸收R1的强化学习技术改进了后训练流程，在数学和编程评测上甚至超过了GPT-4.5。\n* **2025年5月：**DeepSeek-R1-0528发布。R1的大幅升级版，推理能力显著增强，代码生成质量提升，被认为是开源推理模型的新标杆。\n* **2025年8月：**DeepSeek-V3.1发布。这是一个里程碑式的更新——V3.1首次将V3和R1的能力融合到一个模型中，支持「思考模式」和「非思考模式」的自由切换，在SWE-bench等基准上比前代提升超40%。此后更新至V3.1-Terminus版本，进一步修复了多语言混合、Agent能力等问题。\n* **2025年9月：**DeepSeek-V3.2-Exp发布。引入了全新的稀疏注意力机制（DeepSeek Sparse Attention），为更长上下文和更高效率的推理奠定了架构基础。\n* **2025年11月：**DeepSeekMath V2发布，基于V3.2-Exp-Base构建，在多项数学竞赛中达到金牌水平，并验证了自验证（self-verification）技术的有效性。\n* **2025年12月：**DeepSeek-V3.2正式发布。V3.2-Speciale版本在2025年国际数学奥林匹克（IMO）和国际信息学奥林匹克（IOI）中取得金牌级表现，首次将思考能力整合到工具调用中。\n* **2026年1月：**DeepSeek先后发布了关于Manifold-Constrained Hyper-Connections（mHC）和Engram条件记忆技术的研究论文，被业界普遍视为V4的架构基石。mHC改变了信息在模型层间的流动方式，Engram则让模型能够选择性地记忆和调用上下文信息，支持超过100万token的上下文处理。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYVkMicnYBBMMQr7LZkgkXLAY1tZAZy25CaNicAeIqdRmnkaGpXoN56ANA0IfLJuwcQ2kx6WAMmpL5R4764hlH6T8DPCsFBvZrxUo/640?wx_fmt=png&from=appmsg)\n\n每一步，都在为V4的最终亮相做准备。\n\n**![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb351381bTy5MO2IN89mV41M88GEiaCCibDxJoaQjYV6HfRtafnmEmfM3R1p0tmkHgBOVuXBD6UJKpsQ/640?wx_fmt=png&from=appmsg)**\n\n**一场精心策划的舆论战？**\n\n就在V4即将发布的节骨眼上，美国那边也没闲着。\n\n2月24日，Anthropic在X上高调发帖，指控DeepSeek等3家对其Claude模型发动了「工业级蒸馏攻击」，声称这三家中国实验室创与Claude进行了超过1600万次对话，以此提取能力来训练自己的模型。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUHDVQyVSPfjQ4jDuaFmbOCNEwmNicugsVvz4jz1Upcwp0gG9jicNykBq5cXGyoEkAEZ3MYW2che6GQSljoXgYO2MBLJhYic3HuXs/640?wx_fmt=png&from=appmsg)\n\n但讽刺的一幕紧随其后。\n\n就在Anthropic高调指责「蒸馏」的同一周，网友发现了一个令人瞠目的bug：当你用中文问Claude「你是什么模型」时，它竟然回复：「我是DeepSeek V3。」\n\n甚至通过Anthropic官方API测试，结果还是一样。\n\n用法语提问时，Claude则回答「我是ChatGPT」。\n\n这一幕的戏剧性实在太强了。\n\n你刚指控别人「蒸馏你」，转头自己的模型就在中文环境下认了别人当「爹」。\n\nAnthropic那条推文下面6000多条评论，超过70%都在嘲讽。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/mmbiz_png/Rvq8Ow69CYXrvRmdp62icLZctmekk9ic567Or0KnM4dmX4MibKLymCckcbGLnpIkVO7jg7TmppHrJdM1EutTsCV5fPbsnFibhNhK89uxD08WXD0/640?wx_fmt=png&from=appmsg)\n\nReddit上的讨论更加一针见血。\n\n有用户总结道：这是一场有组织的FUD（恐惧、不确定性和怀疑）营销。\n\n目的很明确——在V4发布前抢占叙事高地，预先埋下「他们只会作弊抄袭」的框架，无论V4表现多惊艳，公众的第一反应都会被引导到负面解读上。\n\n同时通过舆论手段稀释V4发布的媒体关注度，防止美国科技股再次出现去年R1发布时那样的两位数暴跌。\n\n**![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb351381bTy5MO2IN89mV41M88GEiaCCibDxJoaQjYV6HfRtafnmEmfM3R1p0tmkHgBOVuXBD6UJKpsQ/640?wx_fmt=png&from=appmsg)**\n\n**美股再次颤抖？**\n\n去年R1发布时，英伟达单日跌去17%，5890亿美元灰飞烟灭。\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/Rvq8Ow69CYUYxHO9GWQIh5o69he1mClFQOCV7OT9zLk4uor9V8PEh87R1wxYAWwunvxnicrbMhNxJ1XGzZZlsdcBQudfcoK6vxZAMMjAdAtA/640?wx_fmt=png&from=appmsg)\n\n如今V4不仅在模型能力上更进一步（多模态、百万上下文、原生国产芯片适配），更在战略层面发出了优先适配国产芯片的明确信号。\n\n如果V4发布后的基准测试再次验证了DeepSeek的效率优势——用更少的计算资源达到世界一流水平——那华尔街的投资者势必要再次面对那个令人不安的问题：AI基础设施的天量投资，真的有必要吗？\n\n更值得关注的是，即便是竞争对手阵营的研究人员也在私下承认，DeepSeek V4不可小视。\n\n「可能发布就登顶开源第一」。\n\n**DeepSeek V4的发布，不会是一个平静的事件。**\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_png/UicQ7HgWiaUb3uEdSPKrwGNmZEOaaGyzVvZ8dTtE9jU1rFsda3llYbCZpmWfiazUYjWBLTGvlPpXucH8Q0lEUJN3Q/640?wx_fmt=png&from=appmsg)\n\n**从蛮力到结构**\n\n**中国AI的进化之路**\n\n2023年7月成立，2024年12月发布V3，2025年1月R1震撼全球，一整年持续迭代打磨。\n\n2026年3月V4携多模态能力与国产芯片适配强势回归。\n\n这条路径揭示了一个深刻的趋势：**中国** **AI** **正在从依赖硬件蛮力走向依靠架构创新和工程效率的道路。**\n\n美国的出口管制试图用「卡脖子」的方式遏制中国AI的发展，但DeepSeek的存在本身就是对这种策略最有力的回应。\n\n当你无法获得最顶级的芯片时，被迫去思考更聪明的方法——更高效的训练策略、更精妙的架构设计、更极致的资源优化。\n\n而这些创新一旦形成，价值远超任何一款芯片。\n\n下周，我们拭目以待。\n\n全世界都在看。\n\n参考资料：  \n\nhttps://x.com/koltregaskes/status/2027675290735182007\n\nhttps://www.ft.com/content/e3366881-0622-40a7-9c34-a0d82e3d573e\n\n  \n**秒追ASI**\n\n**⭐点赞、转发、在看一键三连⭐**\n\n**点亮星标，锁定新智元极速推送！**\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb1y6B5OM79TFzpkceWtUkI6LEwv0uYicSoM5Q3I3kDNJhxWdL3tQvbOpU3Ty7icBqnDDNd4CCu4ibiaHw/640?wx_fmt=jpeg&from=appmsg)\n\n![](http://img2.jintiankansha.me/get?src=http://mmbiz.qpic.cn/sz_mmbiz_jpg/UicQ7HgWiaUb14tKKLE6pVq7YVSJibxNhYCmEg58Ql8HbceG3TGfsewb8Xv49w3kzttrWd4WJiboVLRribHLK1PEZAA/640?wx_fmt=jpeg&from=appmsg)\n  \n  \n[文章原文](http://mp.weixin.qq.com/s?%5F%5Fbiz=MzI3MTA0MTk1MA==&mid=2652678924&idx=1&sn=3e83fce4a8ee7cdd79c4efa4395d3e46&chksm=f0b771172a7b77edd585eec231f14738cd2afc201d26073149d233dc1b66efb3f9f32a3785e5&scene=0#rd)   \n![](http://www.jintiankansha.me/rss_static/5418/zTMFnD5RKg) "
+        },
+        "pairedItem": {
+          "item": 4,
+          "input": 1
+        }
+      }
+    ],
+    "数据转存为文件": [
+      {
+        "json": {},
+        "binary": {
+          "data": {
+            "mimeType": "application/json",
+            "fileType": "json",
+            "fileExtension": "json",
+            "data": "filesystem-v2",
+            "fileName": "20260302_181015_article.json",
+            "id": "filesystem-v2:workflows/Bo69KqV3ibfwN6yT/executions/18/binary_data/677d0957-8f59-4b42-9bb5-b6d05dc5c633",
+            "fileSize": "46.6 kB",
+            "bytes": 46574
+          }
+        },
+        "pairedItem": [
+          {
+            "item": 0
+          },
+          {
+            "item": 1
+          },
+          {
+            "item": 2
+          },
+          {
+            "item": 3
+          },
+          {
+            "item": 4
+          },
+          {
+            "item": 5
+          }
+        ]
+      }
+    ]
+  },
+  "connections": {
+    "Markdown": {
+      "main": [
+        [
+          {
+            "node": "定义字段",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown1": {
+      "main": [
+        [
+          {
+            "node": "定义字段1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown2": {
+      "main": [
+        [
+          {
+            "node": "定义字段2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "数据转存为文件",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "机器之心RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "新智元RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "量子位RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "数字生命RSS1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "定义字段3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "机器之心RSS": {
+      "main": [
+        [
+          {
+            "node": "Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "新智元RSS": {
+      "main": [
+        [
+          {
+            "node": "Markdown1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "量子位RSS": {
+      "main": [
+        [
+          {
+            "node": "Markdown2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "定义字段": {
+      "main": [
+        [
+          {
+            "node": "合并数据",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "定义字段1": {
+      "main": [
+        [
+          {
+            "node": "合并数据",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "定义字段2": {
+      "main": [
+        [
+          {
+            "node": "合并数据",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "合并数据": {
+      "main": [
+        [
+          {
+            "node": "筛选数据",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "筛选数据": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "定义字段3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "数据转存为文件": {
+      "main": [
+        [
+          {
+            "node": "从磁盘读/写文件",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    },
+    "Markdown3": {
+      "main": [
+        [
+          {
+            "node": "定义字段4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "定义字段4": {
+      "main": [
+        [
+          {
+            "node": "合并数据",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "数字生命RSS1": {
+      "main": [
+        [
+          {
+            "node": "Markdown3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4557190b-7372-4604-993a-5d312220755c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8c5cce5e2ce61be212d9a9a44de8862f974937b7dcceb548ea836c68f7c46125"
+  },
+  "id": "Bo69KqV3ibfwN6yT",
+  "tags": [
+    {
+      "updatedAt": "2026-03-02T09:03:21.668Z",
+      "createdAt": "2026-03-02T09:03:21.668Z",
+      "id": "Gnm4xsFi8pIJil49",
+      "name": "AI"
+    }
+  ]
+}
